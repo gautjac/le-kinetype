@@ -87,7 +87,7 @@ public struct FrameRenderer: @unchecked Sendable {
             ctx.translateBy(x: -centerScreen.x, y: -pivotY)
 
             drawGlyphRun(el.string, at: el, font: font, color: color,
-                         in: ctx, canvasHeight: size.height)
+                         opacity: st.opacity, in: ctx, canvasHeight: size.height)
             ctx.restoreGState()
         }
 
@@ -97,18 +97,26 @@ public struct FrameRenderer: @unchecked Sendable {
     // MARK: - Glyph drawing
 
     /// Draw one element's string on its baseline. The context here is bottom-left
-    /// origin (standard CoreText space).
+    /// origin (standard CoreText space). `opacity` is the element's current
+    /// opacity, used to fade the shadow and stroke with the glyph.
     private func drawGlyphRun(_ string: String, at el: LayoutElement,
-                              font: CTFont, color: CGColor,
+                              font: CTFont, color: CGColor, opacity: Double,
                               in ctx: CGContext, canvasHeight: CGFloat) {
+        let style = document.style
         let nsColor = NSColor(cgColor: color) ?? .white
-        let attrs: [NSAttributedString.Key: Any] = [
-            .font: font,
-            .foregroundColor: nsColor,
-            .kern: document.style.tracking,
-        ]
-        let attr = NSAttributedString(string: string, attributes: attrs)
-        let line = CTLineCreateWithAttributedString(attr)
+        let line = CTLineCreateWithAttributedString(
+            styledAttributedString(string, font: font, fill: nsColor, opacity: opacity))
+
+        // A drop shadow is cast by whatever is drawn while it is set. Set it in
+        // this (already element-transformed) space so it tracks scale/rotation.
+        // Screen-down offset maps to −Y in the y-up CoreText context.
+        if style.shadowEnabled, style.shadowColor.a > 0 {
+            let s = style.shadowColor
+            let shadowCG = CGColor(red: s.r, green: s.g, blue: s.b, alpha: s.a * opacity)
+            ctx.setShadow(offset: CGSize(width: style.shadowOffsetX,
+                                         height: -style.shadowOffsetY),
+                          blur: CGFloat(style.shadowBlur), color: shadowCG)
+        }
 
         // Baseline position: el.frame.origin is top-left in screen space; the
         // baseline sits `el.baselineY` below the top. Convert to context (y-up).
@@ -116,6 +124,29 @@ public struct FrameRenderer: @unchecked Sendable {
         let baselineCtxY = canvasHeight - baselineScreenY
         ctx.textPosition = CGPoint(x: el.frame.origin.x, y: baselineCtxY)
         CTLineDraw(line, ctx)
+    }
+
+    /// Build the attributed string for a glyph run, applying the tracking and
+    /// (when enabled) a CoreText outline stroke. A negative `strokeWidth`
+    /// percentage tells CoreText to *fill and stroke*, so the outline sits
+    /// around solid text rather than replacing it.
+    private func styledAttributedString(_ string: String, font: CTFont,
+                                        fill: NSColor, opacity: Double) -> NSAttributedString {
+        let style = document.style
+        var attrs: [NSAttributedString.Key: Any] = [
+            .font: font,
+            .foregroundColor: fill,
+            .kern: style.tracking,
+        ]
+        if style.strokeEnabled, style.strokeWidth > 0, style.fontSize > 0 {
+            let sc = style.strokeColor
+            attrs[.strokeColor] = NSColor(srgbRed: sc.r, green: sc.g, blue: sc.b,
+                                          alpha: sc.a * opacity)
+            // CoreText stroke width is a percentage of the em size; negative =
+            // fill + stroke. Map the point width onto that percentage.
+            attrs[.strokeWidth] = -(style.strokeWidth / style.fontSize) * 100
+        }
+        return NSAttributedString(string: string, attributes: attrs)
     }
 
     /// Render a blurred element via Core Image, then composite it. Used by the
@@ -141,9 +172,8 @@ public struct FrameRenderer: @unchecked Sendable {
         let baselineY = CGFloat(h) - (el.baselineY + pad)
         elCtx.textPosition = CGPoint(x: pad, y: baselineY)
         let nsColor = NSColor(cgColor: color) ?? .white
-        let attr = NSAttributedString(string: el.string, attributes: [
-            .font: font, .foregroundColor: nsColor, .kern: document.style.tracking,
-        ])
+        let attr = styledAttributedString(el.string, font: font,
+                                          fill: nsColor, opacity: st.opacity)
         CTLineDraw(CTLineCreateWithAttributedString(attr), elCtx)
 
         guard let raw = elCtx.makeImage() else { return }

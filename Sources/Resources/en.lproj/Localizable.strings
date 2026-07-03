@@ -18,6 +18,14 @@
 "type.tracking" = "Tracking";
 "type.lineSpacing" = "Line spacing";
 "type.alignment" = "Alignment";
+"type.shadow" = "Drop shadow";
+"type.shadowColor" = "Shadow color";
+"type.shadowBlur" = "Shadow blur";
+"type.shadowX" = "Shadow X";
+"type.shadowY" = "Shadow Y";
+"type.stroke" = "Stroke";
+"type.strokeColor" = "Stroke color";
+"type.strokeWidth" = "Stroke width";
 
 "align.leading" = "Left";
 "align.center" = "Center";

@@ -21,6 +21,14 @@
 "type.tracking" = "Interlettrage";
 "type.lineSpacing" = "Interligne";
 "type.alignment" = "Alignement";
+"type.shadow" = "Ombre portée";
+"type.shadowColor" = "Couleur d'ombre";
+"type.shadowBlur" = "Flou d'ombre";
+"type.shadowX" = "Ombre X";
+"type.shadowY" = "Ombre Y";
+"type.stroke" = "Contour";
+"type.strokeColor" = "Couleur du contour";
+"type.strokeWidth" = "Épaisseur du contour";
 
 "align.leading" = "Gauche";
 "align.center" = "Centré";

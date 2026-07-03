@@ -72,6 +72,51 @@ struct Inspector: View {
                 .pickerStyle(.segmented)
                 .labelsHidden()
             }
+
+            legibilityControls
+        }
+    }
+
+    /// Drop shadow + stroke — the two things that keep a title legible over
+    /// busy footage. Both off by default; each reveals its parameters when on.
+    @ViewBuilder private var legibilityControls: some View {
+        Divider().overlay(Theme.stroke)
+        Toggle(isOn: $editor.document.style.shadowEnabled) {
+            Text(LocalizedStringKey("type.shadow"))
+                .font(.system(size: 12)).foregroundStyle(Theme.textDim)
+        }
+        .toggleStyle(.switch).tint(Theme.accent)
+        if editor.document.style.shadowEnabled {
+            Field(labelKey: "type.shadowColor") {
+                ColorWell(color: $editor.document.style.shadowColor)
+            }
+            Field(labelKey: "type.shadowBlur",
+                  value: String(format: "%.0f", editor.document.style.shadowBlur)) {
+                Slider(value: $editor.document.style.shadowBlur, in: 0...40).tint(Theme.accent)
+            }
+            Field(labelKey: "type.shadowX",
+                  value: String(format: "%.0f", editor.document.style.shadowOffsetX)) {
+                Slider(value: $editor.document.style.shadowOffsetX, in: -40...40).tint(Theme.accent)
+            }
+            Field(labelKey: "type.shadowY",
+                  value: String(format: "%.0f", editor.document.style.shadowOffsetY)) {
+                Slider(value: $editor.document.style.shadowOffsetY, in: -40...40).tint(Theme.accent)
+            }
+        }
+
+        Toggle(isOn: $editor.document.style.strokeEnabled) {
+            Text(LocalizedStringKey("type.stroke"))
+                .font(.system(size: 12)).foregroundStyle(Theme.textDim)
+        }
+        .toggleStyle(.switch).tint(Theme.accent)
+        if editor.document.style.strokeEnabled {
+            Field(labelKey: "type.strokeColor") {
+                ColorWell(color: $editor.document.style.strokeColor)
+            }
+            Field(labelKey: "type.strokeWidth",
+                  value: String(format: "%.1f", editor.document.style.strokeWidth)) {
+                Slider(value: $editor.document.style.strokeWidth, in: 0...20).tint(Theme.accent)
+            }
         }
     }
 
