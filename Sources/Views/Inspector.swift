@@ -63,7 +63,7 @@ struct Inspector: View {
                 Slider(value: $editor.document.style.lineSpacing, in: 0.6...2.5)
                     .tint(Theme.accent)
             }
-            Field(labelKey: "type.alignment") {
+            StackedField(labelKey: "type.alignment") {
                 Picker("", selection: $editor.document.style.alignment) {
                     ForEach(TextAlignment.allCases) { a in
                         Text(LocalizedStringKey(a.labelKey)).tag(a)
@@ -87,7 +87,7 @@ struct Inspector: View {
                 }
                 .labelsHidden()
             }
-            Field(labelKey: "anim.granularity") {
+            StackedField(labelKey: "anim.granularity") {
                 Picker("", selection: $editor.document.preset.granularity) {
                     ForEach(Granularity.allCases) { g in
                         Text(LocalizedStringKey(g.labelKey)).tag(g)
@@ -118,7 +118,7 @@ struct Inspector: View {
             // Kind-specific parameters
             let kind = editor.document.preset.kind
             if kind == .slide || kind == .rise || kind == .elasticIn {
-                Field(labelKey: "anim.direction") {
+                StackedField(labelKey: "anim.direction") {
                     Picker("", selection: $editor.document.preset.direction) {
                         ForEach(SlideDirection.allCases) { d in
                             Text(LocalizedStringKey(d.labelKey)).tag(d)
@@ -227,7 +227,7 @@ struct Inspector: View {
                 }
                 .labelsHidden()
             }
-            Field(labelKey: "canvas.fps", value: "\(editor.document.fps)") {
+            StackedField(labelKey: "canvas.fps") {
                 Picker("", selection: $editor.document.fps) {
                     ForEach([24, 25, 30, 50, 60], id: \.self) { f in
                         Text("\(f)").tag(f)

@@ -35,6 +35,11 @@ struct Section<Content: View>: View {
 }
 
 /// A labelled row with a trailing control.
+///
+/// Use for controls that compress gracefully (sliders, color wells, menu
+/// pickers). For controls with a large fixed minimum width — segmented
+/// pickers, especially localized ones — use `StackedField` instead, so the
+/// control gets the full panel width rather than overflowing the inspector.
 struct Field<Control: View>: View {
     let labelKey: String
     var value: String? = nil
@@ -53,6 +58,35 @@ struct Field<Control: View>: View {
                     .foregroundStyle(Theme.textFaint)
                     .frame(width: 44, alignment: .trailing)
             }
+        }
+    }
+}
+
+/// A labelled control that stacks the label above a full-width control.
+///
+/// This is the layout for wide controls (segmented pickers) that would
+/// otherwise overflow the fixed-width inspector when placed beside a label
+/// column. An optional trailing `value` rides on the label row.
+struct StackedField<Control: View>: View {
+    let labelKey: String
+    var value: String? = nil
+    @ViewBuilder var control: Control
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 8) {
+                Text(LocalizedStringKey(labelKey))
+                    .font(.system(size: 12))
+                    .foregroundStyle(Theme.textDim)
+                if let value {
+                    Spacer(minLength: 8)
+                    Text(value)
+                        .font(.system(size: 11, weight: .medium).monospacedDigit())
+                        .foregroundStyle(Theme.textFaint)
+                }
+            }
+            control
+                .frame(maxWidth: .infinity)
         }
     }
 }
