@@ -12,10 +12,26 @@ Native SwiftUI (AppKit-backed, **not** Catalyst). macOS 14+. FR-first, bilingual
   spacing, alignment. A scrubbable timeline with play/pause and a duration/hold.
 - **Animation rig** — per-character / per-word / per-line staggered animation.
   Presets: fade, rise, slide, scale-pop, spring/overshoot, elastic, typewriter,
-  blur-in, rotate-in. Each exposes real parameters (per-element duration,
-  stagger, easing curve, direction, distance, start scale/rotation/blur, spring
-  damping/response). Edit the text or size and the rig **re-times and re-flows**
-  automatically across the new element count.
+  blur-in, rotate-in, **mask-reveal** (glyphs rise from behind a clipped line
+  box) and **counter-roll** (per-digit odometer for years/ages/stats). Each
+  exposes real parameters. Edit the text or size and the rig **re-times and
+  re-flows** automatically across the new element count.
+- **Entrance → hold → exit** — an optional staggered exit phase (its own kind,
+  easing and timing) so a title animates on *and off*.
+- **Custom easing** — a `.custom` cubic-bezier curve with a **draggable curve
+  editor** (overshoot supported), alongside the built-in cubic/spring/elastic/
+  back curves.
+- **Legibility** — per-glyph **drop shadow** and **outline stroke** for supering
+  over busy footage.
+- **Lower-third kit** — an optional secondary "role" line under the "name" line
+  (independent style), anchored lower-left/center, with a rounded **background
+  bar**. The role cascades in after the name and honors the same exit.
+- **Canvas aids** (preview-only, never exported) — drop a **reference still**
+  from the footage to design over the actual shot, plus a broadcast
+  **title-safe / action-safe** overlay.
+- **Projects** — a project holds **many named titles** (add / duplicate /
+  rename / delete / select, edits isolated per title), **undo/redo** (⌘Z/⇧⌘Z),
+  and **save/open** a versioned, durable `.kinetype` file (⌘S/⌘O).
 - **Live playback** driven by the same renderer the exporters use — what you see
   is what exports.
 - **Preset library** — save/load your own presets (Codable JSON in Application
@@ -31,7 +47,9 @@ Native SwiftUI (AppKit-backed, **not** Catalyst). macOS 14+. FR-first, bilingual
 | **PNG sequence (alpha)** | Numbered transparent PNG frames. | Exact, for image-sequence pipelines. |
 
 The app is honest about this in its UI: for exact animation, use ProRes 4444 or
-FCPXML.
+FCPXML. A project with more than one title also offers **batch export** — one
+ProRes 4444 (alpha) or one FCPXML per title into a folder, with numbered,
+filesystem-safe names.
 
 ## Build & run
 
@@ -64,11 +82,19 @@ Headless sample render (proves the pipeline):
 
 ## Architecture
 
-- `Sources/Animation/` — `Easing` (pure eased-curve math), `AnimationPreset`,
-  `Rig` (CoreText layout + element split/reflow), `Animator` (per-element state
-  over time), `FrameRenderer` (the single CoreGraphics/CoreText rasterizer).
+- `Sources/Animation/` — `Easing` (pure eased-curve math + cubic-bezier
+  solver), `AnimationPreset` (entrance + exit + kinds), `Rig` (CoreText layout,
+  element split/reflow, primary + secondary runs), `Animator` (per-element state
+  over the entrance → hold → exit envelope), `FrameRenderer` (the single
+  CoreGraphics/CoreText rasterizer — shadow/stroke, lower-third bar, mask clip,
+  odometer).
 - `Sources/Export/` — `MovieExporter` (ProRes 4444 + alpha), `PNGSequenceExporter`,
   `FCPXMLExporter`, `MotionTemplateExporter`.
-- `Sources/Models/` — `KinetypeDocument`, `TextStyle`, `PresetStore`.
-- `Sources/Views/` — the dark editor UI.
-- `Tests/` — easing math, FCPXML structure/escaping, rig reflow.
+- `Sources/Models/` — `KinetypeDocument`, `TextStyle`, `LowerThird`,
+  `ProjectDocument` (multi-title `.kinetype`), `PresetStore`. Every model has a
+  durable decoder so older saved presets/projects keep loading.
+- `Sources/Views/` — the dark editor UI (`TitlesPanel`, `Inspector`,
+  `BezierEditor`, `CanvasView`, `ExportPanel`, …).
+- `Tests/` — easing + bezier math, FCPXML structure/escaping, rig reflow,
+  exit timing, shadow/stroke, lower-third layout, mask/counter kinds,
+  project/undo workflow (52 tests).
