@@ -1,0 +1,19 @@
+# Xcode / build
+*.xcodeproj/
+DerivedData/
+build/
+*.xcuserstate
+xcuserdata/
+*.xcscmblueprint
+*.xccheckout
+
+# XcodeGen output — project.yml is the source of truth
+LeKinetype.xcodeproj/
+
+# macOS
+.DS_Store
+
+# Local export scratch
+*.mov
+*.fcpxml
+/tmp/

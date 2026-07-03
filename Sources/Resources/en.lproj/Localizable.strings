@@ -1,0 +1,101 @@
+/* Le Kinétype — English */
+
+"app.title" = "Le Kinétype";
+
+"panel.text" = "Text";
+"panel.typography" = "Typography";
+"panel.animation" = "Animation";
+"panel.canvas" = "Canvas";
+"panel.export" = "Export";
+"panel.library" = "Library";
+
+"text.placeholder" = "Your title…";
+"text.label" = "Content";
+
+"type.font" = "Font";
+"type.size" = "Size";
+"type.color" = "Color";
+"type.tracking" = "Tracking";
+"type.lineSpacing" = "Line spacing";
+"type.alignment" = "Alignment";
+
+"align.leading" = "Left";
+"align.center" = "Center";
+"align.trailing" = "Right";
+
+"anim.preset" = "Preset";
+"anim.granularity" = "Split by";
+"anim.easing" = "Easing";
+"anim.duration" = "Per-element duration";
+"anim.stagger" = "Stagger";
+"anim.direction" = "Direction";
+"anim.distance" = "Distance";
+"anim.startScale" = "Start scale";
+"anim.startRotation" = "Start rotation";
+"anim.startBlur" = "Start blur";
+"anim.damping" = "Damping";
+"anim.response" = "Response";
+"anim.hold" = "End hold";
+"anim.total" = "Total duration";
+"anim.elements" = "Elements";
+
+"granularity.character" = "Character";
+"granularity.word" = "Word";
+"granularity.line" = "Line";
+
+"direction.up" = "Up";
+"direction.down" = "Down";
+"direction.left" = "Left";
+"direction.right" = "Right";
+
+"easing.linear" = "Linear";
+"easing.easeIn" = "Ease in";
+"easing.easeOut" = "Ease out";
+"easing.easeInOut" = "Ease in-out";
+"easing.spring" = "Spring";
+"easing.elastic" = "Elastic";
+"easing.back" = "Back";
+
+"preset.fade" = "Fade";
+"preset.rise" = "Rise";
+"preset.slide" = "Slide";
+"preset.scalePop" = "Pop";
+"preset.springIn" = "Spring";
+"preset.elasticIn" = "Elastic";
+"preset.typewriter" = "Typewriter";
+"preset.blurIn" = "Blur";
+"preset.rotateIn" = "Rotate";
+
+"canvas.size" = "Size";
+"canvas.fps" = "Frame rate";
+"canvas.background" = "Background";
+"canvas.preset.1080" = "1080p (1920×1080)";
+"canvas.preset.4k" = "4K (3840×2160)";
+"canvas.preset.square" = "Square (1080×1080)";
+"canvas.preset.vertical" = "Vertical (1080×1920)";
+
+"transport.play" = "Play";
+"transport.pause" = "Pause";
+"transport.restart" = "Restart";
+"transport.loop" = "Loop";
+
+"library.save" = "Save preset";
+"library.delete" = "Delete";
+"library.builtIn" = "Built-in";
+"library.custom" = "Yours";
+"library.newName" = "Preset name";
+
+"export.movie" = "ProRes 4444 (.mov, alpha)";
+"export.png" = "PNG sequence (alpha)";
+"export.fcpxml" = "FCPXML title";
+"export.moti" = "Motion template (FCP Titles)";
+"export.movie.desc" = "Frame-by-frame render, exact animation. Drop it over your footage.";
+"export.png.desc" = "Numbered image frames with transparency.";
+"export.fcpxml.desc" = "Editable native title with aggregate keyframes.";
+"export.moti.desc" = "Shows in the Titles browser. Editable text. Per-glyph animation not reproduced.";
+"export.scale" = "Oversampling";
+"export.button" = "Export…";
+"export.installing" = "Installing…";
+"export.exporting" = "Exporting…";
+"export.templateName" = "Template name";
+"export.done" = "Done";

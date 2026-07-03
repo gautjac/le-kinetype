@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!--
+	  Le Kinétype is a personal creative tool (not App Store distribution). It
+	  installs Motion Titles templates into ~/Movies/Motion Templates.localized/
+	  and writes rendered movies/PNG sequences/FCPXML to user-chosen locations.
+	  The App Sandbox would block the direct write into ~/Movies/Motion
+	  Templates.localized/, so the app runs unsandboxed. It performs no network
+	  I/O and reads/writes only files the user drives it to.
+	-->
+	<key>com.apple.security.app-sandbox</key>
+	<false/>
+</dict>
+</plist>

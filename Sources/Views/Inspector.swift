@@ -1,0 +1,265 @@
+import SwiftUI
+import AppKit
+
+/// The right-hand inspector: text, typography, animation, canvas.
+struct Inspector: View {
+    @EnvironmentObject var editor: EditorModel
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: 14) {
+                textSection
+                typographySection
+                animationSection
+                canvasSection
+            }
+            .padding(14)
+        }
+        .background(Theme.bg)
+    }
+
+    // MARK: - Text
+
+    private var textSection: some View {
+        Section(titleKey: "panel.text") {
+            TextEditor(text: Binding(
+                get: { editor.document.text },
+                set: { editor.document.text = $0 }))
+                .font(.system(size: 13))
+                .frame(height: 76)
+                .scrollContentBackground(.hidden)
+                .padding(6)
+                .background(Theme.panelHi, in: RoundedRectangle(cornerRadius: 8))
+                .foregroundStyle(Theme.text)
+        }
+    }
+
+    // MARK: - Typography
+
+    private var typographySection: some View {
+        Section(titleKey: "panel.typography") {
+            Field(labelKey: "type.font") {
+                FontPickerButton(fontName: Binding(
+                    get: { editor.document.style.fontName },
+                    set: { editor.document.style.fontName = $0 }),
+                    fontSize: editor.document.style.fontSize)
+            }
+            Field(labelKey: "type.size", value: "\(Int(editor.document.style.fontSize))") {
+                Slider(value: $editor.document.style.fontSize, in: 12...400)
+                    .tint(Theme.accent)
+            }
+            Field(labelKey: "type.color") {
+                ColorWell(color: Binding(
+                    get: { editor.document.style.color },
+                    set: { editor.document.style.color = $0 }))
+            }
+            Field(labelKey: "type.tracking",
+                  value: String(format: "%.0f", editor.document.style.tracking)) {
+                Slider(value: $editor.document.style.tracking, in: -10...40)
+                    .tint(Theme.accent)
+            }
+            Field(labelKey: "type.lineSpacing",
+                  value: String(format: "%.2f", editor.document.style.lineSpacing)) {
+                Slider(value: $editor.document.style.lineSpacing, in: 0.6...2.5)
+                    .tint(Theme.accent)
+            }
+            Field(labelKey: "type.alignment") {
+                Picker("", selection: $editor.document.style.alignment) {
+                    ForEach(TextAlignment.allCases) { a in
+                        Text(LocalizedStringKey(a.labelKey)).tag(a)
+                    }
+                }
+                .pickerStyle(.segmented)
+                .labelsHidden()
+            }
+        }
+    }
+
+    // MARK: - Animation
+
+    private var animationSection: some View {
+        Section(titleKey: "panel.animation") {
+            Field(labelKey: "anim.preset") {
+                Picker("", selection: presetKindBinding) {
+                    ForEach(AnimationKind.allCases) { k in
+                        Text(LocalizedStringKey(k.labelKey)).tag(k)
+                    }
+                }
+                .labelsHidden()
+            }
+            Field(labelKey: "anim.granularity") {
+                Picker("", selection: $editor.document.preset.granularity) {
+                    ForEach(Granularity.allCases) { g in
+                        Text(LocalizedStringKey(g.labelKey)).tag(g)
+                    }
+                }
+                .pickerStyle(.segmented)
+                .labelsHidden()
+            }
+            Field(labelKey: "anim.easing") {
+                Picker("", selection: $editor.document.preset.easing) {
+                    ForEach(Easing.allCases) { e in
+                        Text(LocalizedStringKey(e.labelKey)).tag(e)
+                    }
+                }
+                .labelsHidden()
+            }
+            Field(labelKey: "anim.duration",
+                  value: String(format: "%.2f", editor.document.preset.elementDuration)) {
+                Slider(value: $editor.document.preset.elementDuration, in: 0.05...3)
+                    .tint(Theme.accent)
+            }
+            Field(labelKey: "anim.stagger",
+                  value: String(format: "%.3f", editor.document.preset.stagger)) {
+                Slider(value: $editor.document.preset.stagger, in: 0...0.25)
+                    .tint(Theme.accent)
+            }
+
+            // Kind-specific parameters
+            let kind = editor.document.preset.kind
+            if kind == .slide || kind == .rise || kind == .elasticIn {
+                Field(labelKey: "anim.direction") {
+                    Picker("", selection: $editor.document.preset.direction) {
+                        ForEach(SlideDirection.allCases) { d in
+                            Text(LocalizedStringKey(d.labelKey)).tag(d)
+                        }
+                    }
+                    .pickerStyle(.segmented)
+                    .labelsHidden()
+                }
+                Field(labelKey: "anim.distance",
+                      value: String(format: "%.0f", editor.document.preset.distance)) {
+                    Slider(value: $editor.document.preset.distance, in: 5...400)
+                        .tint(Theme.accent)
+                }
+            }
+            if kind == .scalePop || kind == .springIn {
+                Field(labelKey: "anim.startScale",
+                      value: String(format: "%.2f", editor.document.preset.startScale)) {
+                    Slider(value: $editor.document.preset.startScale, in: 0...1)
+                        .tint(Theme.accent)
+                }
+            }
+            if kind == .rotateIn {
+                Field(labelKey: "anim.startRotation",
+                      value: String(format: "%.0f°", editor.document.preset.startRotation)) {
+                    Slider(value: $editor.document.preset.startRotation, in: -180...180)
+                        .tint(Theme.accent)
+                }
+            }
+            if kind == .blurIn {
+                Field(labelKey: "anim.startBlur",
+                      value: String(format: "%.0f", editor.document.preset.startBlur)) {
+                    Slider(value: $editor.document.preset.startBlur, in: 0...40)
+                        .tint(Theme.accent)
+                }
+            }
+            if editor.document.preset.easing == .spring {
+                Field(labelKey: "anim.damping",
+                      value: String(format: "%.2f", editor.document.preset.spring.damping)) {
+                    Slider(value: $editor.document.preset.spring.damping, in: 0.1...1)
+                        .tint(Theme.accent)
+                }
+                Field(labelKey: "anim.response",
+                      value: String(format: "%.1f", editor.document.preset.spring.response)) {
+                    Slider(value: $editor.document.preset.spring.response, in: 2...20)
+                        .tint(Theme.accent)
+                }
+            }
+            Field(labelKey: "anim.hold",
+                  value: String(format: "%.1f", editor.document.holdSeconds)) {
+                Slider(value: $editor.document.holdSeconds, in: 0...4)
+                    .tint(Theme.accent)
+            }
+
+            Divider().overlay(Theme.stroke)
+            HStack {
+                Label {
+                    Text(LocalizedStringKey("anim.elements"))
+                } icon: {}
+                    .labelStyle(.titleOnly)
+                    .font(.system(size: 11))
+                    .foregroundStyle(Theme.textDim)
+                Spacer()
+                Text("\(editor.document.elementCount)")
+                    .font(.system(size: 11, weight: .semibold).monospacedDigit())
+                    .foregroundStyle(Theme.text)
+            }
+            HStack {
+                Text(LocalizedStringKey("anim.total"))
+                    .font(.system(size: 11))
+                    .foregroundStyle(Theme.textDim)
+                Spacer()
+                Text(String(format: "%.2f s", editor.document.clipDuration))
+                    .font(.system(size: 11, weight: .semibold).monospacedDigit())
+                    .foregroundStyle(Theme.text)
+            }
+        }
+    }
+
+    /// Changing the kind rebuilds a preset with that kind's defaults but keeps
+    /// the current name/granularity — a fresh rig every time.
+    private var presetKindBinding: Binding<AnimationKind> {
+        Binding(
+            get: { editor.document.preset.kind },
+            set: { newKind in
+                let old = editor.document.preset
+                editor.document.preset = AnimationPreset(
+                    name: old.name, kind: newKind, granularity: old.granularity,
+                    easing: newKind.defaultEasing, spring: old.spring,
+                    elementDuration: old.elementDuration, stagger: old.stagger,
+                    direction: old.direction, distance: old.distance,
+                    startScale: old.startScale, startRotation: old.startRotation,
+                    startBlur: old.startBlur)
+            })
+    }
+
+    // MARK: - Canvas
+
+    private var canvasSection: some View {
+        Section(titleKey: "panel.canvas") {
+            Field(labelKey: "canvas.size") {
+                Picker("", selection: canvasPresetBinding) {
+                    Text(LocalizedStringKey("canvas.preset.1080")).tag(0)
+                    Text(LocalizedStringKey("canvas.preset.4k")).tag(1)
+                    Text(LocalizedStringKey("canvas.preset.square")).tag(2)
+                    Text(LocalizedStringKey("canvas.preset.vertical")).tag(3)
+                }
+                .labelsHidden()
+            }
+            Field(labelKey: "canvas.fps", value: "\(editor.document.fps)") {
+                Picker("", selection: $editor.document.fps) {
+                    ForEach([24, 25, 30, 50, 60], id: \.self) { f in
+                        Text("\(f)").tag(f)
+                    }
+                }
+                .pickerStyle(.segmented)
+                .labelsHidden()
+            }
+            Field(labelKey: "canvas.background") {
+                ColorWell(color: Binding(
+                    get: { editor.document.background },
+                    set: { editor.document.background = $0 }))
+            }
+        }
+    }
+
+    private var canvasPresetBinding: Binding<Int> {
+        Binding(
+            get: {
+                let w = editor.document.canvasWidth, h = editor.document.canvasHeight
+                if w == 3840 { return 1 }
+                if w == 1080 && h == 1080 { return 2 }
+                if w == 1080 && h == 1920 { return 3 }
+                return 0
+            },
+            set: { tag in
+                switch tag {
+                case 1: editor.document.canvasWidth = 3840; editor.document.canvasHeight = 2160
+                case 2: editor.document.canvasWidth = 1080; editor.document.canvasHeight = 1080
+                case 3: editor.document.canvasWidth = 1080; editor.document.canvasHeight = 1920
+                default: editor.document.canvasWidth = 1920; editor.document.canvasHeight = 1080
+                }
+            })
+    }
+}

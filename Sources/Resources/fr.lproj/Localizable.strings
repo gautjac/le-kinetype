@@ -1,0 +1,109 @@
+/* Le Kinétype — français (langue de développement) */
+
+"app.title" = "Le Kinétype";
+
+/* Panels */
+"panel.text" = "Texte";
+"panel.typography" = "Typographie";
+"panel.animation" = "Animation";
+"panel.canvas" = "Canevas";
+"panel.export" = "Exportation";
+"panel.library" = "Bibliothèque";
+
+/* Text */
+"text.placeholder" = "Votre titre…";
+"text.label" = "Contenu";
+
+/* Typography */
+"type.font" = "Police";
+"type.size" = "Corps";
+"type.color" = "Couleur";
+"type.tracking" = "Interlettrage";
+"type.lineSpacing" = "Interligne";
+"type.alignment" = "Alignement";
+
+"align.leading" = "Gauche";
+"align.center" = "Centré";
+"align.trailing" = "Droite";
+
+/* Animation */
+"anim.preset" = "Préréglage";
+"anim.granularity" = "Découpage";
+"anim.easing" = "Courbe";
+"anim.duration" = "Durée par élément";
+"anim.stagger" = "Décalage";
+"anim.direction" = "Direction";
+"anim.distance" = "Distance";
+"anim.startScale" = "Échelle de départ";
+"anim.startRotation" = "Rotation de départ";
+"anim.startBlur" = "Flou de départ";
+"anim.damping" = "Amortissement";
+"anim.response" = "Réponse";
+"anim.hold" = "Maintien final";
+"anim.total" = "Durée totale";
+"anim.elements" = "Éléments";
+
+"granularity.character" = "Caractère";
+"granularity.word" = "Mot";
+"granularity.line" = "Ligne";
+
+"direction.up" = "Haut";
+"direction.down" = "Bas";
+"direction.left" = "Gauche";
+"direction.right" = "Droite";
+
+"easing.linear" = "Linéaire";
+"easing.easeIn" = "Accéléré";
+"easing.easeOut" = "Décéléré";
+"easing.easeInOut" = "Accéléré-décéléré";
+"easing.spring" = "Ressort";
+"easing.elastic" = "Élastique";
+"easing.back" = "Anticipation";
+
+"preset.fade" = "Fondu";
+"preset.rise" = "Montée";
+"preset.slide" = "Glissé";
+"preset.scalePop" = "Pop";
+"preset.springIn" = "Ressort";
+"preset.elasticIn" = "Élastique";
+"preset.typewriter" = "Machine à écrire";
+"preset.blurIn" = "Flou";
+"preset.rotateIn" = "Rotation";
+
+/* Canvas */
+"canvas.size" = "Dimensions";
+"canvas.fps" = "Images/s";
+"canvas.background" = "Fond";
+"canvas.preset.1080" = "1080p (1920×1080)";
+"canvas.preset.4k" = "4K (3840×2160)";
+"canvas.preset.square" = "Carré (1080×1080)";
+"canvas.preset.vertical" = "Vertical (1080×1920)";
+
+/* Transport */
+"transport.play" = "Lecture";
+"transport.pause" = "Pause";
+"transport.restart" = "Recommencer";
+"transport.loop" = "Boucle";
+
+/* Library */
+"library.save" = "Enregistrer le préréglage";
+"library.delete" = "Supprimer";
+"library.builtIn" = "Intégrés";
+"library.custom" = "Les vôtres";
+"library.newName" = "Nom du préréglage";
+
+/* Export */
+"export.movie" = "ProRes 4444 (.mov, alpha)";
+"export.png" = "Séquence PNG (alpha)";
+"export.fcpxml" = "Titre FCPXML";
+"export.moti" = "Modèle Motion (Titres FCP)";
+"export.movie.desc" = "Rendu image par image, animation exacte. À déposer au-dessus des images.";
+"export.png.desc" = "Séquence d'images numérotées avec transparence.";
+"export.fcpxml.desc" = "Titre natif éditable avec images-clés agrégées.";
+"export.moti.desc" = "Apparaît dans le navigateur Titres. Texte éditable. Animation par glyphe non reproduite.";
+"export.scale" = "Suréchantillonnage";
+"export.button" = "Exporter…";
+"export.installing" = "Installation…";
+"export.exporting" = "Export en cours…";
+"export.templateName" = "Nom du modèle";
+"export.done" = "Terminé";
