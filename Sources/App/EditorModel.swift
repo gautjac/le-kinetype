@@ -320,6 +320,14 @@ final class EditorModel: ObservableObject {
         }
     }
 
+    func exportGlyphFCPXML(to url: URL) {
+        let doc = document
+        runExport(label: "FCPXML par glyphe") {
+            try GlyphFCPXMLExporter(document: doc).write(to: url)
+            return "FCPXML par glyphe exporté (\(doc.elementCount) titres) : \(url.lastPathComponent)"
+        }
+    }
+
     func installMotionTemplate(named name: String) {
         let doc = document
         runExport(label: "Motion") {

@@ -156,7 +156,9 @@
 "export.moti" = "Modèle Motion (Titres FCP)";
 "export.movie.desc" = "Rendu image par image, animation exacte. À déposer au-dessus des images.";
 "export.png.desc" = "Séquence d'images numérotées avec transparence.";
-"export.fcpxml.desc" = "Titre natif éditable avec images-clés agrégées.";
+"export.fcpxml.desc" = "Un titre natif éditable, images-clés agrégées (bloc entier).";
+"export.glyphFcpxml" = "FCPXML — par glyphe";
+"export.glyphFcpxml.desc" = "Un titre natif éditable par glyphe, mouvement exact. Préréglages de transformation (fondu/montée/glissé/échelle/ressort/rotation); flou/masque/compteur → ProRes.";
 "export.moti.desc" = "Apparaît dans le navigateur Titres. Texte éditable. Animation par glyphe non reproduite.";
 "export.scale" = "Suréchantillonnage";
 "export.button" = "Exporter…";

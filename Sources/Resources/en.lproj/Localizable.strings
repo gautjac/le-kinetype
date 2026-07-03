@@ -148,7 +148,9 @@
 "export.moti" = "Motion template (FCP Titles)";
 "export.movie.desc" = "Frame-by-frame render, exact animation. Drop it over your footage.";
 "export.png.desc" = "Numbered image frames with transparency.";
-"export.fcpxml.desc" = "Editable native title with aggregate keyframes.";
+"export.fcpxml.desc" = "One editable native title, aggregate (whole-block) keyframes.";
+"export.glyphFcpxml" = "FCPXML — per glyph";
+"export.glyphFcpxml.desc" = "One editable native title per glyph, exact motion. Transform presets (fade/rise/slide/scale/spring/rotate); blur/mask/counter → use ProRes.";
 "export.moti.desc" = "Shows in the Titles browser. Editable text. Per-glyph animation not reproduced.";
 "export.scale" = "Oversampling";
 "export.button" = "Export…";

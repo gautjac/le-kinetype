@@ -24,6 +24,9 @@ struct ExportPanel: View {
             exportRow(titleKey: "export.fcpxml", descKey: "export.fcpxml.desc",
                       icon: "doc.text.fill", tint: .blue) { exportFCPXML() }
 
+            exportRow(titleKey: "export.glyphFcpxml", descKey: "export.glyphFcpxml.desc",
+                      icon: "doc.text.magnifyingglass", tint: .indigo) { exportGlyphFCPXML() }
+
             exportRow(titleKey: "export.moti", descKey: "export.moti.desc",
                       icon: "square.stack.3d.up.fill", tint: .purple) { installMoti() }
 
@@ -132,6 +135,15 @@ struct ExportPanel: View {
         panel.nameFieldStringValue = defaultName() + ".fcpxml"
         if panel.runModal() == .OK, let url = panel.url {
             editor.exportFCPXML(to: url)
+        }
+    }
+
+    private func exportGlyphFCPXML() {
+        let panel = NSSavePanel()
+        panel.allowedContentTypes = [UTType(filenameExtension: "fcpxml") ?? .xml]
+        panel.nameFieldStringValue = defaultName() + " par glyphe.fcpxml"
+        if panel.runModal() == .OK, let url = panel.url {
+            editor.exportGlyphFCPXML(to: url)
         }
     }
 

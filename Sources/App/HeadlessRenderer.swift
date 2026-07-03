@@ -41,6 +41,11 @@ enum HeadlessRenderer {
                 try FCPXMLExporter(document: doc).write(to: xmlURL)
                 fputs("Wrote \(xmlURL.path)\n", stderr)
             }
+            if let gidx = args.firstIndex(of: "-glyphfcpxml"), gidx + 1 < args.count {
+                let xmlURL = URL(fileURLWithPath: args[gidx + 1])
+                try GlyphFCPXMLExporter(document: doc).write(to: xmlURL)
+                fputs("Wrote \(xmlURL.path) (\(doc.elementCount) titles)\n", stderr)
+            }
             exit(0)
         } catch {
             fputs("Render failed: \(error.localizedDescription)\n", stderr)
