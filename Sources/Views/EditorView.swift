@@ -10,6 +10,7 @@ struct EditorView: View {
             // Left rail: library + exports.
             ScrollView {
                 VStack(spacing: 0) {
+                    TitlesPanel()
                     LibraryPanel()
                     ExportPanel()
                 }

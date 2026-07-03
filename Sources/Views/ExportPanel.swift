@@ -30,6 +30,19 @@ struct ExportPanel: View {
             exportRow(titleKey: "export.png", descKey: "export.png.desc",
                       icon: "photo.stack.fill", tint: .teal) { exportPNG() }
 
+            if editor.titles.count > 1 {
+                Divider().overlay(Theme.stroke)
+                Text(LocalizedStringKey("export.batch"))
+                    .font(.system(size: 10, weight: .semibold))
+                    .foregroundStyle(Theme.textFaint)
+                exportRow(titleKey: "export.batchMovie", descKey: "export.batchMovie.desc",
+                          icon: "square.stack.3d.down.right.fill", tint: Theme.accent) {
+                    exportAllMovies()
+                }
+                exportRow(titleKey: "export.batchFCPXML", descKey: "export.batchFCPXML.desc",
+                          icon: "doc.on.doc.fill", tint: .blue) { exportAllFCPXML() }
+            }
+
             Field(labelKey: "export.scale") {
                 Picker("", selection: $scaleIndex) {
                     Text("1×").tag(0)
@@ -131,6 +144,27 @@ struct ExportPanel: View {
         if panel.runModal() == .OK, let dir = panel.url {
             let out = dir.appendingPathComponent(defaultName() + " PNG", isDirectory: true)
             editor.exportPNGSequence(to: out, pixelScale: pixelScale)
+        }
+    }
+
+    private func chooseDirectory() -> URL? {
+        let panel = NSOpenPanel()
+        panel.canChooseDirectories = true
+        panel.canChooseFiles = false
+        panel.canCreateDirectories = true
+        panel.prompt = "Exporter"
+        return panel.runModal() == .OK ? panel.url : nil
+    }
+
+    private func exportAllMovies() {
+        if let dir = chooseDirectory() {
+            editor.exportAllMovies(to: dir, pixelScale: pixelScale)
+        }
+    }
+
+    private func exportAllFCPXML() {
+        if let dir = chooseDirectory() {
+            editor.exportAllFCPXML(to: dir)
         }
     }
 

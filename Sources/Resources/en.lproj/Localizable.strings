@@ -9,6 +9,25 @@
 "panel.export" = "Export";
 "panel.library" = "Library";
 "panel.lowerThird" = "Lower third";
+"panel.titles" = "Titles";
+
+"titles.rename" = "Rename title";
+"titles.add" = "Add";
+"titles.duplicate" = "Duplicate";
+"titles.delete" = "Delete title";
+
+"menu.new" = "New Project";
+"menu.open" = "Open…";
+"menu.save" = "Save";
+"menu.saveAs" = "Save As…";
+"menu.undo" = "Undo";
+"menu.redo" = "Redo";
+
+"export.batch" = "All titles";
+"export.batchMovie" = "Export all — ProRes 4444";
+"export.batchMovie.desc" = "One .mov (alpha) per title into a folder.";
+"export.batchFCPXML" = "Export all — FCPXML";
+"export.batchFCPXML.desc" = "One editable .fcpxml per title into a folder.";
 
 "lt.enabled" = "Lower-third mode";
 "lt.placement" = "Placement";

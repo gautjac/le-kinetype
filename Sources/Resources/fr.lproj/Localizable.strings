@@ -10,6 +10,25 @@
 "panel.export" = "Exportation";
 "panel.library" = "Bibliothèque";
 "panel.lowerThird" = "Bandeau";
+"panel.titles" = "Titres";
+
+"titles.rename" = "Renommer le titre";
+"titles.add" = "Ajouter";
+"titles.duplicate" = "Dupliquer";
+"titles.delete" = "Supprimer le titre";
+
+"menu.new" = "Nouveau projet";
+"menu.open" = "Ouvrir…";
+"menu.save" = "Enregistrer";
+"menu.saveAs" = "Enregistrer sous…";
+"menu.undo" = "Annuler";
+"menu.redo" = "Rétablir";
+
+"export.batch" = "Tous les titres";
+"export.batchMovie" = "Tout exporter — ProRes 4444";
+"export.batchMovie.desc" = "Un .mov (alpha) par titre dans un dossier.";
+"export.batchFCPXML" = "Tout exporter — FCPXML";
+"export.batchFCPXML.desc" = "Un .fcpxml éditable par titre dans un dossier.";
 
 "lt.enabled" = "Mode bandeau";
 "lt.placement" = "Emplacement";

@@ -23,7 +23,26 @@ struct LeKinetypeApp: App {
         .windowStyle(.titleBar)
         .windowToolbarStyle(.unified(showsTitle: true))
         .commands {
-            CommandGroup(replacing: .newItem) {}
+            CommandGroup(replacing: .newItem) {
+                Button(LocalizedStringKey("menu.new")) { editor.newProject() }
+                    .keyboardShortcut("n")
+                Button(LocalizedStringKey("menu.open")) { editor.openProject() }
+                    .keyboardShortcut("o")
+            }
+            CommandGroup(replacing: .saveItem) {
+                Button(LocalizedStringKey("menu.save")) { editor.saveProject() }
+                    .keyboardShortcut("s")
+                Button(LocalizedStringKey("menu.saveAs")) { editor.saveProjectAs() }
+                    .keyboardShortcut("s", modifiers: [.command, .shift])
+            }
+            CommandGroup(replacing: .undoRedo) {
+                Button(LocalizedStringKey("menu.undo")) { editor.undo() }
+                    .keyboardShortcut("z")
+                    .disabled(!editor.canUndo)
+                Button(LocalizedStringKey("menu.redo")) { editor.redo() }
+                    .keyboardShortcut("z", modifiers: [.command, .shift])
+                    .disabled(!editor.canRedo)
+            }
         }
     }
 }
