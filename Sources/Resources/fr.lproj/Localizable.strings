@@ -9,6 +9,23 @@
 "panel.canvas" = "Canevas";
 "panel.export" = "Exportation";
 "panel.library" = "Bibliothèque";
+"panel.lowerThird" = "Bandeau";
+
+"lt.enabled" = "Mode bandeau";
+"lt.placement" = "Emplacement";
+"lt.placement.lowerLeft" = "Bas-gauche";
+"lt.placement.lowerCenter" = "Bas-centre";
+"lt.secondary" = "Sous-titre (fonction)";
+"lt.secondarySize" = "Corps du sous-titre";
+"lt.secondaryColor" = "Couleur du sous-titre";
+"lt.gap" = "Interligne bandeau";
+"lt.marginX" = "Marge X";
+"lt.marginY" = "Marge Y";
+"lt.bar" = "Bandeau de fond";
+"lt.barColor" = "Couleur du bandeau";
+"lt.barPadX" = "Marge interne X";
+"lt.barPadY" = "Marge interne Y";
+"lt.barRadius" = "Arrondi du bandeau";
 
 /* Text */
 "text.placeholder" = "Votre titre…";

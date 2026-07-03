@@ -11,6 +11,7 @@ struct Inspector: View {
                 textSection
                 typographySection
                 animationSection
+                lowerThirdSection
                 canvasSection
             }
             .padding(14)
@@ -116,6 +117,84 @@ struct Inspector: View {
             Field(labelKey: "type.strokeWidth",
                   value: String(format: "%.1f", editor.document.style.strokeWidth)) {
                 Slider(value: $editor.document.style.strokeWidth, in: 0...20).tint(Theme.accent)
+            }
+        }
+    }
+
+    // MARK: - Lower third
+
+    private var lowerThirdSection: some View {
+        Section(titleKey: "panel.lowerThird") {
+            Toggle(isOn: $editor.document.lowerThird.enabled) {
+                Text(LocalizedStringKey("lt.enabled"))
+                    .font(.system(size: 12)).foregroundStyle(Theme.textDim)
+            }
+            .toggleStyle(.switch).tint(Theme.accent)
+
+            if editor.document.lowerThird.enabled {
+                StackedField(labelKey: "lt.placement") {
+                    Picker("", selection: $editor.document.lowerThird.placement) {
+                        ForEach(LowerThirdPlacement.allCases) { p in
+                            Text(LocalizedStringKey(p.labelKey)).tag(p)
+                        }
+                    }
+                    .pickerStyle(.segmented).labelsHidden()
+                }
+                StackedField(labelKey: "lt.secondary") {
+                    TextField("", text: $editor.document.lowerThird.secondaryText)
+                        .textFieldStyle(.plain)
+                        .font(.system(size: 12))
+                        .padding(.horizontal, 8).padding(.vertical, 6)
+                        .background(Theme.panelHi, in: RoundedRectangle(cornerRadius: 7))
+                        .foregroundStyle(Theme.text)
+                }
+                Field(labelKey: "lt.secondarySize",
+                      value: "\(Int(editor.document.lowerThird.secondaryStyle.fontSize))") {
+                    Slider(value: $editor.document.lowerThird.secondaryStyle.fontSize,
+                           in: 12...200).tint(Theme.accent)
+                }
+                Field(labelKey: "lt.secondaryColor") {
+                    ColorWell(color: $editor.document.lowerThird.secondaryStyle.color)
+                }
+                Field(labelKey: "lt.gap",
+                      value: String(format: "%.0f", editor.document.lowerThird.gap)) {
+                    Slider(value: $editor.document.lowerThird.gap, in: 0...80).tint(Theme.accent)
+                }
+                Field(labelKey: "lt.marginX",
+                      value: String(format: "%.0f", editor.document.lowerThird.marginX)) {
+                    Slider(value: $editor.document.lowerThird.marginX, in: 0...800).tint(Theme.accent)
+                }
+                Field(labelKey: "lt.marginY",
+                      value: String(format: "%.0f", editor.document.lowerThird.marginY)) {
+                    Slider(value: $editor.document.lowerThird.marginY, in: 0...800).tint(Theme.accent)
+                }
+
+                Divider().overlay(Theme.stroke)
+                Toggle(isOn: $editor.document.lowerThird.barEnabled) {
+                    Text(LocalizedStringKey("lt.bar"))
+                        .font(.system(size: 12)).foregroundStyle(Theme.textDim)
+                }
+                .toggleStyle(.switch).tint(Theme.accent)
+                if editor.document.lowerThird.barEnabled {
+                    Field(labelKey: "lt.barColor") {
+                        ColorWell(color: $editor.document.lowerThird.barColor)
+                    }
+                    Field(labelKey: "lt.barPadX",
+                          value: String(format: "%.0f", editor.document.lowerThird.barPaddingX)) {
+                        Slider(value: $editor.document.lowerThird.barPaddingX, in: 0...120)
+                            .tint(Theme.accent)
+                    }
+                    Field(labelKey: "lt.barPadY",
+                          value: String(format: "%.0f", editor.document.lowerThird.barPaddingY)) {
+                        Slider(value: $editor.document.lowerThird.barPaddingY, in: 0...120)
+                            .tint(Theme.accent)
+                    }
+                    Field(labelKey: "lt.barRadius",
+                          value: String(format: "%.0f", editor.document.lowerThird.barCornerRadius)) {
+                        Slider(value: $editor.document.lowerThird.barCornerRadius, in: 0...40)
+                            .tint(Theme.accent)
+                    }
+                }
             }
         }
     }

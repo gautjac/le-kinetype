@@ -13,21 +13,32 @@ public struct FrameRenderer: @unchecked Sendable {
     public let document: KinetypeDocument
     private let elements: [LayoutElement]
     private let animator: Animator
+    private let primaryFont: CTFont
+    private let secondaryFont: CTFont
     private let ciContext = CIContext(options: [.useSoftwareRenderer: false])
 
     public init(document: KinetypeDocument) {
         self.document = document
-        self.elements = Rig.layout(text: document.text,
-                                   style: document.style,
-                                   granularity: document.preset.granularity,
-                                   canvasSize: document.canvasSize)
+        self.elements = Rig.layout(document: document)
         self.animator = Animator(preset: document.preset,
                                  elementCount: document.elementCount,
                                  holdSeconds: document.holdSeconds)
+        self.primaryFont = CTFontCreateWithName(document.style.fontName as CFString,
+                                                CGFloat(document.style.fontSize), nil)
+        let sec = document.lowerThird.secondaryStyle
+        self.secondaryFont = CTFontCreateWithName(sec.fontName as CFString,
+                                                  CGFloat(sec.fontSize), nil)
     }
 
     /// The laid-out elements (exposed for the exporters / tests).
     public var layoutElements: [LayoutElement] { elements }
+
+    private func style(for run: TextRun) -> TextStyle {
+        run == .secondary ? document.lowerThird.secondaryStyle : document.style
+    }
+    private func font(for run: TextRun) -> CTFont {
+        run == .secondary ? secondaryFont : primaryFont
+    }
 
     /// Render one frame at `time` (seconds). If `transparent` is true the
     /// background is left clear (for ProRes 4444 / PNG alpha); otherwise the
@@ -53,14 +64,16 @@ public struct FrameRenderer: @unchecked Sendable {
             ctx.fill(CGRect(origin: .zero, size: size))
         }
 
-        let font = CTFontCreateWithName(document.style.fontName as CFString,
-                                        CGFloat(document.style.fontSize), nil)
-        let c = document.style.color
+        // Lower-third background bar behind the text (fades with the animation).
+        drawLowerThirdBar(in: ctx, time: time, canvasHeight: size.height)
 
         for el in elements {
             let st = animator.state(index: el.index, time: time)
             if st.opacity <= 0.001 { continue }
 
+            let rstyle = style(for: el.run)
+            let rfont = font(for: el.run)
+            let c = rstyle.color
             let color = CGColor(red: c.r, green: c.g, blue: c.b,
                                 alpha: c.a * st.opacity)
 
@@ -68,17 +81,12 @@ public struct FrameRenderer: @unchecked Sendable {
             let centerScreen = CGPoint(x: el.frame.midX, y: el.frame.midY)
 
             if st.blur > 0.05 {
-                drawBlurred(element: el, font: font, color: color, state: st,
-                            in: ctx, canvasSize: size, pixelScale: pixelScale)
+                drawBlurred(element: el, font: rfont, color: color, state: st,
+                            style: rstyle, in: ctx, canvasSize: size, pixelScale: pixelScale)
                 continue
             }
 
             ctx.saveGState()
-            // Move to element center, apply scale/rotation/offset, move back.
-            // Remember: we are in a flipped (y-down at this point? no) space.
-            // After the flip above, the context origin is bottom-left and y is
-            // up again for drawing text with CoreText. Convert screen-y to
-            // context-y for the transform pivot.
             let pivotY = size.height - centerScreen.y
             ctx.translateBy(x: centerScreen.x + st.offset.width,
                             y: pivotY - st.offset.height)
@@ -86,30 +94,73 @@ public struct FrameRenderer: @unchecked Sendable {
             ctx.scaleBy(x: st.scale, y: st.scale)
             ctx.translateBy(x: -centerScreen.x, y: -pivotY)
 
-            drawGlyphRun(el.string, at: el, font: font, color: color,
-                         opacity: st.opacity, in: ctx, canvasHeight: size.height)
+            drawGlyphRun(el.string, at: el, font: rfont, color: color,
+                         opacity: st.opacity, style: rstyle,
+                         in: ctx, canvasHeight: size.height)
             ctx.restoreGState()
         }
 
         ctx.restoreGState()
     }
 
+    // MARK: - Lower-third bar
+
+    /// Opacity envelope for the bar: fades in over the first 0.3 s and, when an
+    /// exit is enabled, fades back out across the exit window.
+    private func barReveal(time t: Double) -> Double {
+        let fadeIn = 0.3
+        var a = min(max(t / fadeIn, 0), 1)
+        if document.preset.exitEnabled {
+            let exitDur = document.preset.exitTotalDuration(elementCount: document.elementCount)
+            if t > animator.exitStart {
+                let out = 1 - min(max((t - animator.exitStart) / max(exitDur, 0.0001), 0), 1)
+                a = min(a, out)
+            }
+        }
+        return a
+    }
+
+    private func drawLowerThirdBar(in ctx: CGContext, time: Double, canvasHeight: CGFloat) {
+        let lt = document.lowerThird
+        guard lt.enabled, lt.barEnabled, lt.barColor.a > 0, !elements.isEmpty else { return }
+
+        let minX = elements.map { $0.frame.minX }.min()!
+        let maxX = elements.map { $0.frame.maxX }.max()!
+        let minY = elements.map { $0.frame.minY }.min()!
+        let maxY = elements.map { $0.frame.maxY }.max()!
+
+        let screen = CGRect(x: minX - lt.barPaddingX, y: minY - lt.barPaddingY,
+                            width: (maxX - minX) + lt.barPaddingX * 2,
+                            height: (maxY - minY) + lt.barPaddingY * 2)
+        // Screen (y-down) → flipped context (y-up).
+        let rect = CGRect(x: screen.minX, y: canvasHeight - screen.maxY,
+                          width: screen.width, height: screen.height)
+
+        let a = lt.barColor.a * barReveal(time: time)
+        guard a > 0.001 else { return }
+        let r = min(lt.barCornerRadius, min(rect.width, rect.height) / 2)
+        let path = CGPath(roundedRect: rect, cornerWidth: r, cornerHeight: r, transform: nil)
+        ctx.saveGState()
+        ctx.addPath(path)
+        ctx.setFillColor(CGColor(red: lt.barColor.r, green: lt.barColor.g,
+                                 blue: lt.barColor.b, alpha: a))
+        ctx.fillPath()
+        ctx.restoreGState()
+    }
+
     // MARK: - Glyph drawing
 
     /// Draw one element's string on its baseline. The context here is bottom-left
-    /// origin (standard CoreText space). `opacity` is the element's current
-    /// opacity, used to fade the shadow and stroke with the glyph.
+    /// origin (standard CoreText space). `opacity` fades the shadow and stroke
+    /// with the glyph; `style` is the element's run style.
     private func drawGlyphRun(_ string: String, at el: LayoutElement,
                               font: CTFont, color: CGColor, opacity: Double,
-                              in ctx: CGContext, canvasHeight: CGFloat) {
-        let style = document.style
+                              style: TextStyle, in ctx: CGContext, canvasHeight: CGFloat) {
         let nsColor = NSColor(cgColor: color) ?? .white
         let line = CTLineCreateWithAttributedString(
-            styledAttributedString(string, font: font, fill: nsColor, opacity: opacity))
+            styledAttributedString(string, font: font, fill: nsColor,
+                                   opacity: opacity, style: style))
 
-        // A drop shadow is cast by whatever is drawn while it is set. Set it in
-        // this (already element-transformed) space so it tracks scale/rotation.
-        // Screen-down offset maps to −Y in the y-up CoreText context.
         if style.shadowEnabled, style.shadowColor.a > 0 {
             let s = style.shadowColor
             let shadowCG = CGColor(red: s.r, green: s.g, blue: s.b, alpha: s.a * opacity)
@@ -118,21 +169,18 @@ public struct FrameRenderer: @unchecked Sendable {
                           blur: CGFloat(style.shadowBlur), color: shadowCG)
         }
 
-        // Baseline position: el.frame.origin is top-left in screen space; the
-        // baseline sits `el.baselineY` below the top. Convert to context (y-up).
         let baselineScreenY = el.frame.origin.y + el.baselineY
         let baselineCtxY = canvasHeight - baselineScreenY
         ctx.textPosition = CGPoint(x: el.frame.origin.x, y: baselineCtxY)
         CTLineDraw(line, ctx)
     }
 
-    /// Build the attributed string for a glyph run, applying the tracking and
-    /// (when enabled) a CoreText outline stroke. A negative `strokeWidth`
-    /// percentage tells CoreText to *fill and stroke*, so the outline sits
-    /// around solid text rather than replacing it.
+    /// Build the attributed string for a glyph run, applying tracking and (when
+    /// enabled) a CoreText outline stroke. A negative `strokeWidth` percentage
+    /// tells CoreText to *fill and stroke* rather than replace the fill.
     private func styledAttributedString(_ string: String, font: CTFont,
-                                        fill: NSColor, opacity: Double) -> NSAttributedString {
-        let style = document.style
+                                        fill: NSColor, opacity: Double,
+                                        style: TextStyle) -> NSAttributedString {
         var attrs: [NSAttributedString.Key: Any] = [
             .font: font,
             .foregroundColor: fill,
@@ -142,8 +190,6 @@ public struct FrameRenderer: @unchecked Sendable {
             let sc = style.strokeColor
             attrs[.strokeColor] = NSColor(srgbRed: sc.r, green: sc.g, blue: sc.b,
                                           alpha: sc.a * opacity)
-            // CoreText stroke width is a percentage of the em size; negative =
-            // fill + stroke. Map the point width onto that percentage.
             attrs[.strokeWidth] = -(style.strokeWidth / style.fontSize) * 100
         }
         return NSAttributedString(string: string, attributes: attrs)
@@ -152,10 +198,8 @@ public struct FrameRenderer: @unchecked Sendable {
     /// Render a blurred element via Core Image, then composite it. Used by the
     /// blur-in preset so the export matches the preview.
     private func drawBlurred(element el: LayoutElement, font: CTFont, color: CGColor,
-                             state st: ElementState, in ctx: CGContext,
+                             state st: ElementState, style: TextStyle, in ctx: CGContext,
                              canvasSize: CGSize, pixelScale: CGFloat) {
-        // Rasterize the single element into its own small bitmap with padding
-        // for the blur bleed, blur it, then draw it back at its home position.
         let pad = CGFloat(st.blur) * 3 + 4
         let w = Int((el.frame.width + pad * 2))
         let h = Int((el.frame.height + pad * 2))
@@ -168,12 +212,11 @@ public struct FrameRenderer: @unchecked Sendable {
                                     bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
         else { return }
 
-        // Draw the glyphs into the small context, baseline offset by pad.
         let baselineY = CGFloat(h) - (el.baselineY + pad)
         elCtx.textPosition = CGPoint(x: pad, y: baselineY)
         let nsColor = NSColor(cgColor: color) ?? .white
         let attr = styledAttributedString(el.string, font: font,
-                                          fill: nsColor, opacity: st.opacity)
+                                          fill: nsColor, opacity: st.opacity, style: style)
         CTLineDraw(CTLineCreateWithAttributedString(attr), elCtx)
 
         guard let raw = elCtx.makeImage() else { return }
@@ -182,11 +225,9 @@ public struct FrameRenderer: @unchecked Sendable {
         blur.setValue(ci, forKey: kCIInputImageKey)
         blur.setValue(st.blur, forKey: kCIInputRadiusKey)
         guard let out = blur.outputImage else { return }
-        // Keep the original extent (blur expands it).
         let cropped = out.cropped(to: ci.extent)
         guard let blurredCG = ciContext.createCGImage(cropped, from: ci.extent) else { return }
 
-        // Composite at the element's home position (context is bottom-left).
         let drawRect = CGRect(
             x: el.frame.origin.x - pad + st.offset.width,
             y: canvasSize.height - (el.frame.origin.y + el.frame.height) - pad - st.offset.height,

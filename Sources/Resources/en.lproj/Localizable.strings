@@ -8,6 +8,23 @@
 "panel.canvas" = "Canvas";
 "panel.export" = "Export";
 "panel.library" = "Library";
+"panel.lowerThird" = "Lower third";
+
+"lt.enabled" = "Lower-third mode";
+"lt.placement" = "Placement";
+"lt.placement.lowerLeft" = "Lower-left";
+"lt.placement.lowerCenter" = "Lower-center";
+"lt.secondary" = "Subtitle (role)";
+"lt.secondarySize" = "Subtitle size";
+"lt.secondaryColor" = "Subtitle color";
+"lt.gap" = "Line gap";
+"lt.marginX" = "Margin X";
+"lt.marginY" = "Margin Y";
+"lt.bar" = "Background bar";
+"lt.barColor" = "Bar color";
+"lt.barPadX" = "Bar padding X";
+"lt.barPadY" = "Bar padding Y";
+"lt.barRadius" = "Bar corner";
 
 "text.placeholder" = "Your title…";
 "text.label" = "Content";
