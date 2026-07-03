@@ -99,6 +99,8 @@
 "preset.typewriter" = "Machine à écrire";
 "preset.blurIn" = "Flou";
 "preset.rotateIn" = "Rotation";
+"preset.maskReveal" = "Révélation";
+"preset.counterRoll" = "Compteur";
 
 /* Canvas */
 "canvas.size" = "Dimensions";

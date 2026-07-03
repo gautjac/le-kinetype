@@ -87,9 +87,32 @@ public struct FrameRenderer: @unchecked Sendable {
             }
 
             ctx.saveGState()
+            // Mask-reveal and the counter roll clip each glyph to its line box.
+            if st.clipsToLineBox {
+                let f = el.frame
+                ctx.clip(to: CGRect(x: f.minX, y: size.height - f.maxY,
+                                    width: f.width, height: f.height))
+            }
+
+            // Counter roll: render digits as a rolling odometer, non-digits fade.
+            if st.odometer, let digit = Self.singleDigit(el.string) {
+                drawOdometer(digit: digit, at: el, font: rfont, color: color,
+                             reveal: st.reveal, style: rstyle,
+                             in: ctx, canvasHeight: size.height)
+                ctx.restoreGState()
+                continue
+            }
+
+            // Mask-reveal rises from below by a full line-box height (so it fully
+            // hides regardless of font size); other kinds use their own offset.
+            var offset = st.offset
+            if st.clipsToLineBox && !st.odometer {
+                offset = CGSize(width: 0, height: (1 - st.reveal) * el.frame.height)
+            }
+
             let pivotY = size.height - centerScreen.y
-            ctx.translateBy(x: centerScreen.x + st.offset.width,
-                            y: pivotY - st.offset.height)
+            ctx.translateBy(x: centerScreen.x + offset.width,
+                            y: pivotY - offset.height)
             ctx.rotate(by: -st.rotation * .pi / 180)
             ctx.scaleBy(x: st.scale, y: st.scale)
             ctx.translateBy(x: -centerScreen.x, y: -pivotY)
@@ -173,6 +196,41 @@ public struct FrameRenderer: @unchecked Sendable {
         let baselineCtxY = canvasHeight - baselineScreenY
         ctx.textPosition = CGPoint(x: el.frame.origin.x, y: baselineCtxY)
         CTLineDraw(line, ctx)
+    }
+
+    /// If `s` is exactly one ASCII digit, return its value 0–9, else nil.
+    static func singleDigit(_ s: String) -> Int? {
+        guard s.count == 1, let ch = s.first, ch.isNumber,
+              let v = ch.wholeNumberValue, (0...9).contains(v) else { return nil }
+        return v
+    }
+
+    /// Draw one digit as a vertical odometer. `reveal` goes 0 → 1; the wheel
+    /// starts several digits above the target and rolls down to land on it.
+    /// The caller has already clipped to the element's line box.
+    private func drawOdometer(digit d: Int, at el: LayoutElement, font: CTFont,
+                              color: CGColor, reveal e: Double, style: TextStyle,
+                              in ctx: CGContext, canvasHeight: CGFloat) {
+        let rollDigits = 12.0                       // a bit more than one full turn
+        let value = Double(d) + (1 - e) * rollDigits
+        let top = Int(floor(value))
+        let frac = CGFloat(value - Double(top))
+        let rowH = el.frame.height
+        let baselineScreenY = el.frame.origin.y + el.baselineY
+        let fill = NSColor(cgColor: color) ?? .white
+
+        func draw(_ n: Int, shift: CGFloat) {
+            let s = String((n % 10 + 10) % 10)
+            let line = CTLineCreateWithAttributedString(
+                styledAttributedString(s, font: font, fill: fill,
+                                       opacity: color.alpha, style: style))
+            ctx.textPosition = CGPoint(x: el.frame.origin.x,
+                                       y: canvasHeight - (baselineScreenY + shift))
+            CTLineDraw(line, ctx)
+        }
+        // Current digit sliding down and the next one arriving from above.
+        draw(top, shift: frac * rowH)
+        draw(top - 1, shift: frac * rowH - rowH)
     }
 
     /// Build the attributed string for a glyph run, applying tracking and (when

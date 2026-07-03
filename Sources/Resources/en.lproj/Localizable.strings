@@ -95,6 +95,8 @@
 "preset.typewriter" = "Typewriter";
 "preset.blurIn" = "Blur";
 "preset.rotateIn" = "Rotate";
+"preset.maskReveal" = "Reveal";
+"preset.counterRoll" = "Counter";
 
 "canvas.size" = "Size";
 "canvas.fps" = "Frame rate";

@@ -12,6 +12,8 @@ public enum AnimationKind: String, CaseIterable, Codable, Sendable, Identifiable
     case typewriter  // reveal element-by-element (opacity step)
     case blurIn      // blur → sharp (+ fade)
     case rotateIn    // rotate + fade
+    case maskReveal  // glyphs rise from behind a clipped line box
+    case counterRoll // per-digit numeric odometer
 
     public var id: String { rawValue }
 
@@ -20,15 +22,17 @@ public enum AnimationKind: String, CaseIterable, Codable, Sendable, Identifiable
     /// A default easing that flatters this kind, used when a preset is created.
     public var defaultEasing: Easing {
         switch self {
-        case .fade:       return .easeInOut
-        case .rise:       return .easeOut
-        case .slide:      return .easeOut
-        case .scalePop:   return .easeOut
-        case .springIn:   return .spring
-        case .elasticIn:  return .elastic
-        case .typewriter: return .linear
-        case .blurIn:     return .easeOut
-        case .rotateIn:   return .back
+        case .fade:        return .easeInOut
+        case .rise:        return .easeOut
+        case .slide:       return .easeOut
+        case .scalePop:    return .easeOut
+        case .springIn:    return .spring
+        case .elasticIn:   return .elastic
+        case .typewriter:  return .linear
+        case .blurIn:      return .easeOut
+        case .rotateIn:    return .back
+        case .maskReveal:  return .easeOut
+        case .counterRoll: return .easeOut
         }
     }
 }
@@ -216,6 +220,10 @@ public struct AnimationPreset: Codable, Sendable, Equatable, Identifiable {
                             elementDuration: 0.7, stagger: 0.06, startBlur: 18),
             AnimationPreset(name: "Rotation", kind: .rotateIn, granularity: .character,
                             elementDuration: 0.65, stagger: 0.04, startRotation: -35),
+            AnimationPreset(name: "Révélation", kind: .maskReveal, granularity: .word,
+                            elementDuration: 0.75, stagger: 0.06),
+            AnimationPreset(name: "Compteur", kind: .counterRoll, granularity: .character,
+                            elementDuration: 1.0, stagger: 0.05),
         ]
     }
 }

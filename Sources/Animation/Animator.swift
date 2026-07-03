@@ -12,6 +12,15 @@ public struct ElementState: Sendable, Equatable {
     /// Blur radius in points.
     public var blur: Double
 
+    /// Clip the element to its laid-out line box (used by mask-reveal so glyphs
+    /// emerge from behind a fixed edge, and by the counter roll).
+    public var clipsToLineBox: Bool = false
+    /// Render this element as a rolling numeric odometer (counter roll).
+    public var odometer: Bool = false
+    /// The raw eased reveal (0 = hidden, 1 = home) — read by the mask/odometer
+    /// renderers, which drive their own geometry from it.
+    public var reveal: Double = 1
+
     public static let identity = ElementState(opacity: 1, offset: .zero,
                                               scale: 1, rotation: 0, blur: 0)
 }
@@ -140,6 +149,21 @@ public struct Animator: Sendable {
             let rot = preset.startRotation * (1 - e)
             return ElementState(opacity: min(e * 1.5, 1), offset: .zero,
                                 scale: 1, rotation: rot, blur: 0)
+
+        case .maskReveal:
+            // Glyphs rise from behind their line box. The renderer computes the
+            // rise from the frame height (guaranteeing a full hide) and clips to
+            // the box; here we just carry the reveal and the clip flag.
+            return ElementState(opacity: min(e * 2, 1), offset: .zero,
+                                scale: 1, rotation: 0, blur: 0,
+                                clipsToLineBox: true, reveal: e)
+
+        case .counterRoll:
+            // Numeric odometer: the renderer rolls each digit toward its target
+            // using `reveal`. Non-digit characters just fade.
+            return ElementState(opacity: min(e * 4, 1), offset: .zero,
+                                scale: 1, rotation: 0, blur: 0,
+                                clipsToLineBox: true, odometer: true, reveal: e)
         }
     }
 }
