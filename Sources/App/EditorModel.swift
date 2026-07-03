@@ -1,6 +1,8 @@
 import SwiftUI
 import Combine
 import CoreGraphics
+import AppKit
+import UniformTypeIdentifiers
 
 /// The observable editor state: the document, playback clock, and export status.
 @MainActor
@@ -13,6 +15,14 @@ final class EditorModel: ObservableObject {
     @Published var currentTime: Double = 0
     @Published var isPlaying: Bool = false
     @Published var loops: Bool = true
+
+    // Canvas design aids — preview-only, never baked into an export.
+    /// A still frame from the footage, shown behind the title so Jac can design
+    /// over the actual shot. Session state; not part of the document.
+    @Published var referenceImage: NSImage? = nil
+    @Published var referenceOpacity: Double = 0.6
+    /// Broadcast title-safe / action-safe overlay.
+    @Published var showSafeGuides: Bool = false
 
     // Export UI
     @Published var isExporting: Bool = false
@@ -71,6 +81,21 @@ final class EditorModel: ObservableObject {
             }
         }
     }
+
+    // MARK: - Reference still
+
+    /// Prompt for an image and load it as the canvas reference backdrop.
+    func importReferenceImage() {
+        let panel = NSOpenPanel()
+        panel.allowedContentTypes = [.image]
+        panel.canChooseDirectories = false
+        panel.allowsMultipleSelection = false
+        if panel.runModal() == .OK, let url = panel.url {
+            referenceImage = NSImage(contentsOf: url)
+        }
+    }
+
+    func clearReferenceImage() { referenceImage = nil }
 
     // MARK: - Preset editing helpers
 

@@ -108,6 +108,11 @@
 "canvas.preset.4k" = "4K (3840×2160)";
 "canvas.preset.square" = "Carré (1080×1080)";
 "canvas.preset.vertical" = "Vertical (1080×1920)";
+"canvas.safeGuides" = "Repères de sécurité";
+"canvas.reference" = "Image de référence";
+"canvas.reference.choose" = "Choisir une image…";
+"canvas.reference.change" = "Remplacer l'image…";
+"canvas.referenceOpacity" = "Opacité de la référence";
 
 /* Transport */
 "transport.play" = "Lecture";

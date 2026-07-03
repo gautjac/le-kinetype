@@ -412,6 +412,46 @@ struct Inspector: View {
                     get: { editor.document.background },
                     set: { editor.document.background = $0 }))
             }
+
+            Divider().overlay(Theme.stroke)
+            Toggle(isOn: $editor.showSafeGuides) {
+                Text(LocalizedStringKey("canvas.safeGuides"))
+                    .font(.system(size: 12)).foregroundStyle(Theme.textDim)
+            }
+            .toggleStyle(.switch).tint(Theme.accent)
+
+            Field(labelKey: "canvas.reference") {
+                HStack(spacing: 6) {
+                    Button {
+                        editor.importReferenceImage()
+                    } label: {
+                        Text(LocalizedStringKey(editor.referenceImage == nil
+                                                ? "canvas.reference.choose" : "canvas.reference.change"))
+                            .font(.system(size: 11))
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 5)
+                            .background(Theme.panelHi, in: RoundedRectangle(cornerRadius: 7))
+                            .foregroundStyle(Theme.text)
+                    }
+                    .buttonStyle(.plain)
+                    if editor.referenceImage != nil {
+                        Button { editor.clearReferenceImage() } label: {
+                            Image(systemName: "xmark")
+                                .font(.system(size: 10, weight: .bold))
+                                .frame(width: 24, height: 24)
+                                .background(Theme.panelHi, in: RoundedRectangle(cornerRadius: 7))
+                                .foregroundStyle(Theme.textDim)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+            }
+            if editor.referenceImage != nil {
+                Field(labelKey: "canvas.referenceOpacity",
+                      value: String(format: "%.0f%%", editor.referenceOpacity * 100)) {
+                    Slider(value: $editor.referenceOpacity, in: 0...1).tint(Theme.accent)
+                }
+            }
         }
     }
 

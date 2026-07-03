@@ -103,6 +103,11 @@
 "canvas.preset.4k" = "4K (3840×2160)";
 "canvas.preset.square" = "Square (1080×1080)";
 "canvas.preset.vertical" = "Vertical (1080×1920)";
+"canvas.safeGuides" = "Title-safe guides";
+"canvas.reference" = "Reference still";
+"canvas.reference.choose" = "Choose image…";
+"canvas.reference.change" = "Replace image…";
+"canvas.referenceOpacity" = "Reference opacity";
 
 "transport.play" = "Play";
 "transport.pause" = "Pause";

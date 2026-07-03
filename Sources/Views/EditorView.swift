@@ -21,7 +21,10 @@ struct EditorView: View {
 
             // Center: canvas + transport.
             VStack(spacing: 0) {
-                CanvasView(document: editor.document, time: editor.currentTime)
+                CanvasView(document: editor.document, time: editor.currentTime,
+                           referenceImage: editor.referenceImage,
+                           referenceOpacity: editor.referenceOpacity,
+                           showSafeGuides: editor.showSafeGuides)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .background(Color.black)
                 Transport()
