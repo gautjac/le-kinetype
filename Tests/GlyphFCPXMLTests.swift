@@ -38,24 +38,59 @@ final class GlyphFCPXMLTests: XCTestCase {
         // A centered single glyph maps to FCP position (0,0); a fade preset never
         // moves it, so every Position keyframe is exactly "0.000 0.000".
         let xml = GlyphFCPXMLExporter(document: doc(text: "A")).xmlString()
-        XCTAssertTrue(xml.contains("<param name=\"Position\""))
+        XCTAssertTrue(xml.contains("<param name=\"position\""))
         XCTAssertTrue(xml.contains("value=\"0.000 0.000\""),
                       "centered glyph should be at the canvas center in FCP space")
     }
 
+    func testUsesStandardClipTransformAndBlend() {
+        // Transform via adjust-transform and opacity via adjust-blend — the
+        // reliable, keyframable clip-level intrinsics (not Basic Title's
+        // internal published params, which FCP silently drops).
+        let xml = GlyphFCPXMLExporter(document: doc(text: "A")).xmlString()
+        XCTAssertTrue(xml.contains("<adjust-transform>"))
+        XCTAssertTrue(xml.contains("<param name=\"scale\""))
+        XCTAssertTrue(xml.contains("<param name=\"rotation\""))
+        XCTAssertTrue(xml.contains("<adjust-blend"))
+        XCTAssertTrue(xml.contains("<param name=\"amount\""))
+    }
+
     func testMovingGlyphHasKeyframes() {
-        // A rise glyph moves, so its Position param carries more than the two
+        // A rise glyph moves, so its position param carries more than the two
         // endpoint keyframes a static glyph would collapse to.
         var d = doc(text: "A", kind: .rise)
         d.preset.direction = .up
         d.preset.distance = 80
         let xml = GlyphFCPXMLExporter(document: d).xmlString()
-        guard let s = xml.range(of: "<param name=\"Position\""),
+        guard let s = xml.range(of: "<param name=\"position\""),
               let e = xml.range(of: "</param>", range: s.upperBound..<xml.endIndex) else {
             return XCTFail("no position param")
         }
         let kf = xml[s.upperBound..<e.lowerBound].components(separatedBy: "<keyframe ").count - 1
         XCTAssertGreaterThan(kf, 2, "a moving glyph should keyframe its path")
+    }
+
+    func testScaleIsEmittedAsFraction() {
+        // adjust-transform scale is a fraction: a settled scale-pop glyph reaches
+        // ~1.0 (100%), not 100.
+        var d = doc(text: "A", kind: .scalePop)
+        d.preset.startScale = 0
+        let xml = GlyphFCPXMLExporter(document: d).xmlString()
+        guard let s = xml.range(of: "<param name=\"scale\""),
+              let e = xml.range(of: "</param>", range: s.upperBound..<xml.endIndex) else {
+            return XCTFail("no scale param")
+        }
+        let block = String(xml[s.upperBound..<e.lowerBound])
+        XCTAssertTrue(block.contains("1.000 1.000"),
+                      "settled scale should be 1.0 (100%) in adjust-transform units")
+    }
+
+    func testKeyframesOmitInterpAttribute() {
+        // Spatial params (position/rotation) drop the whole animation if a
+        // keyframe carries an `interp` attribute — so we must not emit one.
+        let xml = GlyphFCPXMLExporter(document: doc(text: "AB", kind: .rise)).xmlString()
+        XCTAssertTrue(xml.contains("<keyframe "))
+        XCTAssertFalse(xml.contains("interp="), "keyframes must not carry interp")
     }
 
     func testEscapesText() {
@@ -74,7 +109,7 @@ final class GlyphFCPXMLTests: XCTestCase {
         // keyframes (endpoints) rather than one per frame.
         let d = doc(text: "A")   // ~21 frames of clip
         let xml = GlyphFCPXMLExporter(document: d).xmlString()
-        guard let posStart = xml.range(of: "<param name=\"Position\""),
+        guard let posStart = xml.range(of: "<param name=\"position\""),
               let posEnd = xml.range(of: "</param>", range: posStart.upperBound..<xml.endIndex) else {
             return XCTFail("no position param")
         }

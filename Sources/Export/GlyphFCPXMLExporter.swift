@@ -34,11 +34,6 @@ public struct GlyphFCPXMLExporter {
         self.options = options
     }
 
-    // MARK: - Basic Title param key-paths (Apple's published paths — proven to import)
-    private static let posKey = "9999/999166631/999166633/1/100/101"
-    private static let scaleKey = "9999/999166631/999166633/1/100/102"
-    private static let rotKey = "9999/999166631/999166633/1/100/103"
-    private static let opacityKey = "9999/999166631/999166633/2/354/1000/1044"
     private static let timebase = 90000
 
     public func xmlString() -> String {
@@ -66,7 +61,7 @@ public struct GlyphFCPXMLExporter {
         <fcpxml version="1.11">
             <resources>
                 <format id="r1" name="FFVideoFormat\(h)p\(d.fps)" frameDuration="\(frameDuration)" width="\(w)" height="\(h)" colorSpace="1-1-1 (Rec. 709)"/>
-                <effect id="r2" name="Basic Title" uid=".../Titles.localized/Basic Text.localized/Basic Title.localized/Basic Title.moti"/>
+                <effect id="r2" name="Basic Title" uid=".../Titles.localized/Bumper:Opener.localized/Basic Title.localized/Basic Title.moti"/>
             </resources>
             <library>
                 <event name="Le Kinétype">
@@ -109,9 +104,11 @@ public struct GlyphFCPXMLExporter {
         for t in times {
             let s = animator.state(index: el.index, time: t)
             pos.append((t, "\(fmt(baseX + s.offset.width)) \(fmt(baseY - s.offset.height))"))
+            // adjust-transform scale is a fraction (1 = 100%); adjust-blend
+            // amount (opacity) is 0–1.
             scale.append((t, "\(fmt(s.scale)) \(fmt(s.scale))"))
             rot.append((t, fmt(s.rotation)))
-            opacity.append((t, fmt(min(max(s.opacity, 0), 1) * 100)))
+            opacity.append((t, fmt(min(max(s.opacity, 0), 1))))
         }
 
         let colorStr = String(format: "%.4f %.4f %.4f %.4f",
@@ -119,34 +116,42 @@ public struct GlyphFCPXMLExporter {
         let tsID = "ts\(index)"
         let name = Self.escape("G\(index)·\(el.string)")
 
+        // Transform via the standard clip transform (adjust-transform) and
+        // opacity via adjust-blend — the Basic Title's internal published
+        // Scale/Rotation/Opacity params aren't reliably keyframable, but every
+        // clip's transform is. Per the DTD these follow text/text-style-def.
         return """
                                     <title ref="r2" lane="\(lane)" offset="0s" name="\(name)" start="0s" duration="\(clipDur)">
-                                        <param name="Position" key="\(Self.posKey)">
-                                            <keyframeAnimation>
-        \(keyframes(dedupe(pos)))
-                                            </keyframeAnimation>
-                                        </param>
-                                        <param name="Scale" key="\(Self.scaleKey)">
-                                            <keyframeAnimation>
-        \(keyframes(dedupe(scale)))
-                                            </keyframeAnimation>
-                                        </param>
-                                        <param name="Rotation" key="\(Self.rotKey)">
-                                            <keyframeAnimation>
-        \(keyframes(dedupe(rot)))
-                                            </keyframeAnimation>
-                                        </param>
-                                        <param name="Opacity" key="\(Self.opacityKey)">
-                                            <keyframeAnimation>
-        \(keyframes(dedupe(opacity)))
-                                            </keyframeAnimation>
-                                        </param>
                                         <text>
                                             <text-style ref="\(tsID)">\(Self.escape(el.string))</text-style>
                                         </text>
                                         <text-style-def id="\(tsID)">
                                             <text-style font="\(Self.escape(style.fontName))" fontSize="\(Int(style.fontSize))" fontFace="Regular" fontColor="\(colorStr)" alignment="center" kerning="\(fmt(style.tracking))"/>
                                         </text-style-def>
+                                        <adjust-transform>
+                                            <param name="position">
+                                                <keyframeAnimation>
+        \(keyframes(dedupe(pos)))
+                                                </keyframeAnimation>
+                                            </param>
+                                            <param name="scale">
+                                                <keyframeAnimation>
+        \(keyframes(dedupe(scale)))
+                                                </keyframeAnimation>
+                                            </param>
+                                            <param name="rotation">
+                                                <keyframeAnimation>
+        \(keyframes(dedupe(rot)))
+                                                </keyframeAnimation>
+                                            </param>
+                                        </adjust-transform>
+                                        <adjust-blend amount="1">
+                                            <param name="amount">
+                                                <keyframeAnimation>
+        \(keyframes(dedupe(opacity)))
+                                                </keyframeAnimation>
+                                            </param>
+                                        </adjust-blend>
                                     </title>
         """
     }
@@ -169,8 +174,11 @@ public struct GlyphFCPXMLExporter {
     }
 
     private func keyframes(_ pts: [(Double, String)]) -> String {
+        // No `interp` attribute: FCP's Basic Title Position/Rotation params reject
+        // it and drop the whole animation. With per-frame samples the default
+        // interpolation reproduces the curve anyway.
         pts.map { (t, v) in
-            "                    <keyframe time=\"\(timeString(t))\" value=\"\(v)\" interp=\"linear\"/>"
+            "                    <keyframe time=\"\(timeString(t))\" value=\"\(v)\"/>"
         }.joined(separator: "\n")
     }
 

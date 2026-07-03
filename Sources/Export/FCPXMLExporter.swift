@@ -71,7 +71,7 @@ public struct FCPXMLExporter {
         <fcpxml version="1.11">
             <resources>
                 <format id="r1" name="FFVideoFormat\(h)p\(d.fps)" frameDuration="\(frameDuration)" width="\(w)" height="\(h)" colorSpace="\(colorSpace)"/>
-                <effect id="r2" name="Basic Title" uid=".../Titles.localized/Basic Text.localized/Basic Title.localized/Basic Title.moti"/>
+                <effect id="r2" name="Basic Title" uid=".../Titles.localized/Bumper:Opener.localized/Basic Title.localized/Basic Title.moti"/>
             </resources>
             <library>
                 <event name="Le Kinétype">
@@ -171,7 +171,8 @@ public struct FCPXMLExporter {
             let s = aggregateState(at: t)
             let x = s.offset.width
             let y = -s.offset.height   // screen y-down → FCP y-up
-            return "                    <keyframe time=\"\(timeString(t))\" value=\"\(fmt(x)) \(fmt(y))\" interp=\"linear\"/>"
+            // Position rejects the `interp` attribute (FCP drops the param if present).
+            return "                    <keyframe time=\"\(timeString(t))\" value=\"\(fmt(x)) \(fmt(y))\"/>"
         }.joined(separator: "\n")
     }
 
@@ -186,7 +187,8 @@ public struct FCPXMLExporter {
     private func rotationKeyframes() -> String {
         sampleTimes().map { t in
             let s = aggregateState(at: t)
-            return "                    <keyframe time=\"\(timeString(t))\" value=\"\(fmt(s.rotation))\" interp=\"linear\"/>"
+            // Rotation rejects the `interp` attribute (FCP drops the param if present).
+            return "                    <keyframe time=\"\(timeString(t))\" value=\"\(fmt(s.rotation))\"/>"
         }.joined(separator: "\n")
     }
 
