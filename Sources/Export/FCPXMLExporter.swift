@@ -144,7 +144,9 @@ public struct FCPXMLExporter {
     func aggregateState(at time: Double) -> ElementState {
         let count = document.elementCount
         guard count > 0 else { return .identity }
-        let animator = Animator(preset: document.preset)
+        let animator = Animator(preset: document.preset,
+                                elementCount: count,
+                                holdSeconds: document.holdSeconds)
         var op = 0.0, ox = 0.0, oy = 0.0, sc = 0.0, rot = 0.0, bl = 0.0
         for i in 0..<count {
             let s = animator.state(index: i, time: time)

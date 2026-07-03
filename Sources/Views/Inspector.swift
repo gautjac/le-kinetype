@@ -172,6 +172,8 @@ struct Inspector: View {
                     .tint(Theme.accent)
             }
 
+            exitControls
+
             Divider().overlay(Theme.stroke)
             HStack {
                 Label {
@@ -197,6 +199,48 @@ struct Inspector: View {
         }
     }
 
+    /// The exit-phase controls — a toggle plus, when enabled, its own kind,
+    /// easing, duration and stagger. The clip plays entrance → hold → exit.
+    @ViewBuilder private var exitControls: some View {
+        Divider().overlay(Theme.stroke)
+        Toggle(isOn: $editor.document.preset.exitEnabled) {
+            Text(LocalizedStringKey("anim.exit"))
+                .font(.system(size: 12))
+                .foregroundStyle(Theme.textDim)
+        }
+        .toggleStyle(.switch)
+        .tint(Theme.accent)
+
+        if editor.document.preset.exitEnabled {
+            Field(labelKey: "anim.exitPreset") {
+                Picker("", selection: $editor.document.preset.exitKind) {
+                    ForEach(AnimationKind.allCases) { k in
+                        Text(LocalizedStringKey(k.labelKey)).tag(k)
+                    }
+                }
+                .labelsHidden()
+            }
+            Field(labelKey: "anim.exitEasing") {
+                Picker("", selection: $editor.document.preset.exitEasing) {
+                    ForEach(Easing.allCases) { e in
+                        Text(LocalizedStringKey(e.labelKey)).tag(e)
+                    }
+                }
+                .labelsHidden()
+            }
+            Field(labelKey: "anim.exitDuration",
+                  value: String(format: "%.2f", editor.document.preset.exitDuration)) {
+                Slider(value: $editor.document.preset.exitDuration, in: 0.1...3)
+                    .tint(Theme.accent)
+            }
+            Field(labelKey: "anim.exitStagger",
+                  value: String(format: "%.3f", editor.document.preset.exitStagger)) {
+                Slider(value: $editor.document.preset.exitStagger, in: 0...0.25)
+                    .tint(Theme.accent)
+            }
+        }
+    }
+
     /// Changing the kind rebuilds a preset with that kind's defaults but keeps
     /// the current name/granularity — a fresh rig every time.
     private var presetKindBinding: Binding<AnimationKind> {
@@ -210,7 +254,10 @@ struct Inspector: View {
                     elementDuration: old.elementDuration, stagger: old.stagger,
                     direction: old.direction, distance: old.distance,
                     startScale: old.startScale, startRotation: old.startRotation,
-                    startBlur: old.startBlur)
+                    startBlur: old.startBlur,
+                    exitEnabled: old.exitEnabled, exitKind: old.exitKind,
+                    exitEasing: old.exitEasing, exitDuration: old.exitDuration,
+                    exitStagger: old.exitStagger)
             })
     }
 

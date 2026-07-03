@@ -38,6 +38,11 @@
 "anim.hold" = "End hold";
 "anim.total" = "Total duration";
 "anim.elements" = "Elements";
+"anim.exit" = "Exit animation";
+"anim.exitPreset" = "Exit preset";
+"anim.exitEasing" = "Exit easing";
+"anim.exitDuration" = "Exit duration";
+"anim.exitStagger" = "Exit stagger";
 
 "granularity.character" = "Character";
 "granularity.word" = "Word";

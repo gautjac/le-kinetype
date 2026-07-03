@@ -18,10 +18,33 @@ public struct ElementState: Sendable, Equatable {
 
 /// Computes element states over time from an `AnimationPreset`. Pure math — no
 /// UIKit/AppKit — so it is identical across preview and every export path.
+///
+/// The clip is three phases: **entrance** (staggered in) → **hold** (settled on
+/// the last frame for `holdSeconds`) → **exit** (staggered out, when enabled).
+/// The exit is a time-reversed entrance of `preset.exitKind`, reusing the same
+/// spatial parameters. `elementCount` and `holdSeconds` are needed to know when
+/// the exit begins; both default so callers that only care about entrance timing
+/// (e.g. unit tests) can construct an `Animator` from a preset alone.
 public struct Animator: Sendable {
     public let preset: AnimationPreset
+    public let elementCount: Int
+    public let holdSeconds: Double
 
-    public init(preset: AnimationPreset) { self.preset = preset }
+    public init(preset: AnimationPreset, elementCount: Int = 0, holdSeconds: Double = 0) {
+        self.preset = preset
+        self.elementCount = elementCount
+        self.holdSeconds = max(holdSeconds, 0)
+    }
+
+    /// Global time at which the entrance has fully settled (last element done).
+    public var entranceEnd: Double {
+        preset.totalDuration(elementCount: elementCount)
+    }
+
+    /// Global time at which the exit begins (after the hold).
+    public var exitStart: Double {
+        entranceEnd + holdSeconds
+    }
 
     /// The local progress `p ∈ [0, 1]` for element `index` at global time `t`,
     /// accounting for the per-element stagger. Returns 0 before the element
@@ -33,14 +56,39 @@ public struct Animator: Sendable {
         return min(max((t - start) / dur, 0), 1)
     }
 
+    /// Local exit progress `∈ [0, 1]` for element `index` — 0 at `exitStart`,
+    /// 1 when that element has fully left.
+    public func exitProgress(index: Int, time t: Double) -> Double {
+        let start = Double(index) * preset.exitStagger
+        let dur = max(preset.exitDuration, 0.0001)
+        return min(max((t - exitStart - start) / dur, 0), 1)
+    }
+
     /// The eased state of one element at global time `t`.
     public func state(index: Int, time t: Double) -> ElementState {
-        let p = localProgress(index: index, time: t)
-        let e = preset.easing.value(at: p, spring: preset.spring)
+        if preset.exitEnabled && t >= exitStart {
+            // Exit: play the exit kind's entrance in reverse. At exit-progress 0
+            // the element is fully shown (e = 1); at 1 it is fully hidden (e = 0).
+            let xp = exitProgress(index: index, time: t)
+            let eased = preset.exitEasing.value(at: xp, spring: preset.spring)
+            return makeState(kind: preset.exitKind, e: 1 - eased, p: 1 - xp)
+        } else {
+            let p = localProgress(index: index, time: t)
+            let e = preset.easing.value(at: p, spring: preset.spring)
+            return makeState(kind: preset.kind, e: e, p: p)
+        }
+    }
 
-        switch preset.kind {
+    // MARK: - Shared state builder
+
+    /// Build an `ElementState` for `kind` given an eased value `e` (0 = hidden,
+    /// 1 = home; may overshoot) and the raw progress `p` (used by kinds whose
+    /// opacity should track wall-clock, like the spring/typewriter families).
+    /// Spatial parameters come from `preset`, so entrance and exit share them.
+    private func makeState(kind: AnimationKind, e: Double, p: Double) -> ElementState {
+        switch kind {
         case .fade:
-            return ElementState(opacity: p == 0 ? 0 : e,
+            return ElementState(opacity: p <= 0 ? 0 : e,
                                 offset: .zero, scale: 1, rotation: 0, blur: 0)
 
         case .rise:
@@ -80,8 +128,7 @@ public struct Animator: Sendable {
 
         case .typewriter:
             // Hard step: element is invisible until its start, then fully on.
-            let on = t >= Double(index) * preset.stagger
-            return ElementState(opacity: on ? 1 : 0, offset: .zero,
+            return ElementState(opacity: p > 0 ? 1 : 0, offset: .zero,
                                 scale: 1, rotation: 0, blur: 0)
 
         case .blurIn:

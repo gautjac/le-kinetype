@@ -48,9 +48,10 @@ public struct KinetypeDocument: Codable, Sendable, Equatable {
         preset.totalDuration(elementCount: elementCount)
     }
 
-    /// Full clip duration including the tail hold.
+    /// Full clip duration: entrance + tail hold + exit (when the exit is enabled).
     public var clipDuration: Double {
         animationDuration + max(holdSeconds, 0)
+            + preset.exitTotalDuration(elementCount: elementCount)
     }
 
     public var frameCount: Int {

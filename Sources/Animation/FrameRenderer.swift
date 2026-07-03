@@ -21,7 +21,9 @@ public struct FrameRenderer: @unchecked Sendable {
                                    style: document.style,
                                    granularity: document.preset.granularity,
                                    canvasSize: document.canvasSize)
-        self.animator = Animator(preset: document.preset)
+        self.animator = Animator(preset: document.preset,
+                                 elementCount: document.elementCount,
+                                 holdSeconds: document.holdSeconds)
     }
 
     /// The laid-out elements (exposed for the exporters / tests).

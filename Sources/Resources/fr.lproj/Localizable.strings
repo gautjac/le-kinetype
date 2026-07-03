@@ -42,6 +42,11 @@
 "anim.hold" = "Maintien final";
 "anim.total" = "Durée totale";
 "anim.elements" = "Éléments";
+"anim.exit" = "Animation de sortie";
+"anim.exitPreset" = "Préréglage de sortie";
+"anim.exitEasing" = "Courbe de sortie";
+"anim.exitDuration" = "Durée de sortie";
+"anim.exitStagger" = "Décalage de sortie";
 
 "granularity.character" = "Caractère";
 "granularity.word" = "Mot";
