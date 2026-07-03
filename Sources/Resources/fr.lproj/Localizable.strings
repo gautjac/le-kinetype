@@ -89,6 +89,7 @@
 "easing.spring" = "Ressort";
 "easing.elastic" = "Élastique";
 "easing.back" = "Anticipation";
+"easing.custom" = "Personnalisée";
 
 "preset.fade" = "Fondu";
 "preset.rise" = "Montée";

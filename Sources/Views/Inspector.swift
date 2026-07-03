@@ -228,6 +228,9 @@ struct Inspector: View {
                 }
                 .labelsHidden()
             }
+            if editor.document.preset.easing == .custom {
+                BezierEditor(bezier: $editor.document.preset.bezier)
+            }
             Field(labelKey: "anim.duration",
                   value: String(format: "%.2f", editor.document.preset.elementDuration)) {
                 Slider(value: $editor.document.preset.elementDuration, in: 0.05...3)
@@ -374,7 +377,7 @@ struct Inspector: View {
                 let old = editor.document.preset
                 editor.document.preset = AnimationPreset(
                     name: old.name, kind: newKind, granularity: old.granularity,
-                    easing: newKind.defaultEasing, spring: old.spring,
+                    easing: newKind.defaultEasing, spring: old.spring, bezier: old.bezier,
                     elementDuration: old.elementDuration, stagger: old.stagger,
                     direction: old.direction, distance: old.distance,
                     startScale: old.startScale, startRotation: old.startRotation,

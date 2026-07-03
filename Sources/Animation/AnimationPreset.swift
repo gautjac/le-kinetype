@@ -78,6 +78,8 @@ public struct AnimationPreset: Codable, Sendable, Equatable, Identifiable {
     public var granularity: Granularity
     public var easing: Easing
     public var spring: SpringParameters
+    /// Control points for the `.custom` easing curve.
+    public var bezier: BezierParameters
 
     /// Duration (seconds) of a single element's animation.
     public var elementDuration: Double
@@ -118,6 +120,7 @@ public struct AnimationPreset: Codable, Sendable, Equatable, Identifiable {
                 granularity: Granularity = .character,
                 easing: Easing? = nil,
                 spring: SpringParameters = .default,
+                bezier: BezierParameters = .easeInOut,
                 elementDuration: Double = 0.6,
                 stagger: Double = 0.04,
                 direction: SlideDirection = .up,
@@ -136,6 +139,7 @@ public struct AnimationPreset: Codable, Sendable, Equatable, Identifiable {
         self.granularity = granularity
         self.easing = easing ?? kind.defaultEasing
         self.spring = spring
+        self.bezier = bezier
         self.elementDuration = elementDuration
         self.stagger = stagger
         self.direction = direction
@@ -153,7 +157,7 @@ public struct AnimationPreset: Codable, Sendable, Equatable, Identifiable {
     // MARK: Durable Codable
 
     private enum CodingKeys: String, CodingKey {
-        case id, name, kind, granularity, easing, spring
+        case id, name, kind, granularity, easing, spring, bezier
         case elementDuration, stagger, direction, distance
         case startScale, startRotation, startBlur
         case exitEnabled, exitKind, exitEasing, exitDuration, exitStagger
@@ -167,6 +171,7 @@ public struct AnimationPreset: Codable, Sendable, Equatable, Identifiable {
         granularity = try c.decodeIfPresent(Granularity.self, forKey: .granularity) ?? .character
         easing = try c.decodeIfPresent(Easing.self, forKey: .easing) ?? kind.defaultEasing
         spring = try c.decodeIfPresent(SpringParameters.self, forKey: .spring) ?? .default
+        bezier = try c.decodeIfPresent(BezierParameters.self, forKey: .bezier) ?? .easeInOut
         elementDuration = try c.decodeIfPresent(Double.self, forKey: .elementDuration) ?? 0.6
         stagger = try c.decodeIfPresent(Double.self, forKey: .stagger) ?? 0.04
         direction = try c.decodeIfPresent(SlideDirection.self, forKey: .direction) ?? .up

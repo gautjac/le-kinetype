@@ -85,6 +85,7 @@
 "easing.spring" = "Spring";
 "easing.elastic" = "Elastic";
 "easing.back" = "Back";
+"easing.custom" = "Custom";
 
 "preset.fade" = "Fade";
 "preset.rise" = "Rise";

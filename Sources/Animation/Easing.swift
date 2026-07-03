@@ -19,6 +19,9 @@ public enum Easing: String, CaseIterable, Codable, Sendable, Identifiable {
     /// A "back" curve that dips the opposite way before shooting forward,
     /// producing a snappy anticipation-and-overshoot.
     case back
+    /// A user-authored cubic bezier (CSS-style), driven by the preset's
+    /// `BezierParameters`. Lets Jac dial in a curve no preset nails.
+    case custom
 
     public var id: String { rawValue }
 
@@ -32,6 +35,7 @@ public enum Easing: String, CaseIterable, Codable, Sendable, Identifiable {
         case .spring:    return "easing.spring"
         case .elastic:   return "easing.elastic"
         case .back:      return "easing.back"
+        case .custom:    return "easing.custom"
         }
     }
 
@@ -39,7 +43,7 @@ public enum Easing: String, CaseIterable, Codable, Sendable, Identifiable {
     /// by exporters that must clamp or widen ranges accordingly.
     public var canOvershoot: Bool {
         switch self {
-        case .spring, .elastic, .back: return true
+        case .spring, .elastic, .back, .custom: return true
         default: return false
         }
     }
@@ -51,7 +55,8 @@ public enum Easing: String, CaseIterable, Codable, Sendable, Identifiable {
     ///   - spring: parameters used only by `.spring` (ignored otherwise).
     /// - Returns: eased progress. For non-overshooting curves this stays in
     ///   `[0, 1]`; overshooting curves may return values slightly beyond.
-    public func value(at t: Double, spring: SpringParameters = .default) -> Double {
+    public func value(at t: Double, spring: SpringParameters = .default,
+                      bezier: BezierParameters = .easeInOut) -> Double {
         let x = min(max(t, 0), 1)
         switch self {
         case .linear:
@@ -75,6 +80,8 @@ public enum Easing: String, CaseIterable, Codable, Sendable, Identifiable {
             return Easing.elasticValue(at: x)
         case .back:
             return Easing.backValue(at: x)
+        case .custom:
+            return bezier.y(forX: x)
         }
     }
 
@@ -130,4 +137,56 @@ public struct SpringParameters: Codable, Sendable, Equatable {
     }
 
     public static let `default` = SpringParameters(damping: 0.5, response: 8)
+}
+
+/// Control points for the `.custom` cubic-bezier easing, in CSS convention: the
+/// endpoints are fixed at (0,0) and (1,1); `(x1,y1)` and `(x2,y2)` are the two
+/// handles. `x` is clamped to `[0,1]` (a valid timing function); `y` may leave
+/// `[0,1]` to overshoot.
+public struct BezierParameters: Codable, Sendable, Equatable {
+    public var x1: Double, y1: Double, x2: Double, y2: Double
+
+    public init(x1: Double, y1: Double, x2: Double, y2: Double) {
+        self.x1 = x1; self.y1 = y1; self.x2 = x2; self.y2 = y2
+    }
+
+    public static let linear = BezierParameters(x1: 0, y1: 0, x2: 1, y2: 1)
+    public static let easeInOut = BezierParameters(x1: 0.42, y1: 0, x2: 0.58, y2: 1)
+
+    // Polynomial coefficients (WebKit UnitBezier).
+    private var cx: Double { 3 * x1 }
+    private var bx: Double { 3 * (x2 - x1) - cx }
+    private var ax: Double { 1 - cx - bx }
+    private var cy: Double { 3 * y1 }
+    private var by: Double { 3 * (y2 - y1) - cy }
+    private var ay: Double { 1 - cy - by }
+
+    private func sampleX(_ u: Double) -> Double { ((ax * u + bx) * u + cx) * u }
+    private func sampleY(_ u: Double) -> Double { ((ay * u + by) * u + cy) * u }
+    private func sampleDX(_ u: Double) -> Double { (3 * ax * u + 2 * bx) * u + cx }
+
+    /// Solve for the curve parameter `u` where `sampleX(u) == x`, then return
+    /// `sampleY(u)`. Newton–Raphson with a bisection fallback.
+    public func y(forX x: Double) -> Double {
+        let xc = min(max(x, 0), 1)
+        // Newton–Raphson.
+        var u = xc
+        for _ in 0..<8 {
+            let dx = sampleX(u) - xc
+            if abs(dx) < 1e-6 { return sampleY(u) }
+            let d = sampleDX(u)
+            if abs(d) < 1e-6 { break }
+            u -= dx / d
+        }
+        // Bisection fallback.
+        var lo = 0.0, hi = 1.0
+        u = xc
+        while lo < hi {
+            let x2 = sampleX(u)
+            if abs(x2 - xc) < 1e-6 { return sampleY(u) }
+            if xc > x2 { lo = u } else { hi = u }
+            u = (hi - lo) * 0.5 + lo
+        }
+        return sampleY(u)
+    }
 }

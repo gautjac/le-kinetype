@@ -79,11 +79,12 @@ public struct Animator: Sendable {
             // Exit: play the exit kind's entrance in reverse. At exit-progress 0
             // the element is fully shown (e = 1); at 1 it is fully hidden (e = 0).
             let xp = exitProgress(index: index, time: t)
-            let eased = preset.exitEasing.value(at: xp, spring: preset.spring)
+            let eased = preset.exitEasing.value(at: xp, spring: preset.spring,
+                                                bezier: preset.bezier)
             return makeState(kind: preset.exitKind, e: 1 - eased, p: 1 - xp)
         } else {
             let p = localProgress(index: index, time: t)
-            let e = preset.easing.value(at: p, spring: preset.spring)
+            let e = preset.easing.value(at: p, spring: preset.spring, bezier: preset.bezier)
             return makeState(kind: preset.kind, e: e, p: p)
         }
     }
