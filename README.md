@@ -42,7 +42,8 @@ Native SwiftUI (AppKit-backed, **not** Catalyst). macOS 14+. FR-first, bilingual
 | Path | What it is | Fidelity |
 |------|------------|----------|
 | **ProRes 4444 `.mov` (alpha)** | Frame-by-frame AVFoundation render, transparent background. | **Exact.** Every glyph baked. Guaranteed path — drop it over footage. |
-| **FCPXML title** | Valid `.fcpxml` v1.11 with a native, editable Basic Title. Position / Scale / Rotation / Opacity are keyframed. | Aggregate whole-block motion (FCP's Basic Title animates the block, not per-glyph). Editable on the timeline. |
+| **FCPXML — per glyph** | One native, editable Basic Title **per rig element**, connected on stacked lanes, each with its own Position/Scale/Rotation/Opacity keyframes. DTD-valid (v1.11). | **Exact + editable** for transform presets (fade/rise/slide/scale/spring/elastic/typewriter/rotate). blur/mask/counter aren't a transform on a static title → use ProRes. |
+| **FCPXML title (aggregate)** | Valid `.fcpxml` v1.11 with a single native, editable Basic Title. Position / Scale / Rotation / Opacity are keyframed. | Aggregate whole-block motion (one simple editable title). |
 | **Motion template `.moti`** | Installs a Titles template under `~/Movies/Motion Templates.localized/Titles/Le Kinétype/`. | Shows in FCP's Titles browser with an editable text parameter. **Per-glyph kinetic animation is NOT reproduced** — the `.moti` format is undocumented; the template is derived from Apple's shipping "Text" title. |
 | **PNG sequence (alpha)** | Numbered transparent PNG frames. | Exact, for image-sequence pipelines. |
 
